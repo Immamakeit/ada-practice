@@ -6,7 +6,8 @@
 
 ## 준비물
 
-- 관리 계정과 일반 계정
+- 실행 중인 개발환경: `./dev.sh start`
+- 관리 계정과 일반 계정. 처음 만들 때는 [002 계정 직접 확인 1~4단계](../002_accounts_personal_settings/self-check.md)를 따른다.
 - OpenSky API 설정이 준비된 로컬 개발환경
 - 브라우저와 DB 접속 명령
 
