@@ -64,6 +64,29 @@ class RetentionConfigurationContractTests(unittest.TestCase):
         self.assertIn("Radar.Retention.Store.Cleanup", main)
         self.assertIn("Retention_Worker.Start", main)
 
+    def test_retention_run_result_is_persisted_and_shown_to_admin(self):
+        migration = (
+            PROJECT_ROOT
+            / "db/migrate/radar_practice/6/001-postgresql-retention-run.sql"
+        ).read_text(encoding="utf-8")
+        store = (PROJECT_ROOT / "src/radar-retention-store.ads").read_text(
+            encoding="utf-8"
+        )
+        servlet = (PROJECT_ROOT / "src/radar-retention-servlets.adb").read_text(
+            encoding="utf-8"
+        )
+        main = (PROJECT_ROOT / "src/ada_practice.adb").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("radar_retention_run", migration)
+        self.assertIn("procedure Record_Run", store)
+        self.assertIn("function Last_Run", store)
+        self.assertIn("Radar.Retention.Store.Record_Run", main)
+        self.assertIn("최근 정리 결과", servlet)
+        self.assertIn("Logical_Usage", servlet)
+        self.assertIn('Action = "run"', servlet)
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -41,57 +41,68 @@ procedure Ada_Practice is
    task body Retention_Worker is
       use Ada.Real_Time;
       Next_Run : Time;
+      Started : Boolean := False;
    begin
-      accept Start;
-      Next_Run := Clock + Seconds (60);
-      loop
-         select
-            accept Stop;
-            exit;
-         or
-            delay until Next_Run;
-         end select;
+      select
+         accept Start;
+         Started := True;
+      or
+         accept Stop;
+      end select;
 
-         begin
-            declare
-               Factory : ADO.Sessions.Factory.Session_Factory;
-               DB : ADO.Sessions.Master_Session;
+      if Started then
+         Next_Run := Clock + Seconds (60);
+         loop
+            select
+               accept Stop;
+               exit;
+            or
+               delay until Next_Run;
+            end select;
+
             begin
-               Factory.Create
-                 (Ada.Environment_Variables.Value ("DATABASE_URL"));
-               DB := Factory.Get_Master_Session;
                declare
-                  Limits : constant Radar.Retention.Store.Policy
-                    := Radar.Retention.Store.Read_Policy (DB);
+                  Factory : ADO.Sessions.Factory.Session_Factory;
+                  DB : ADO.Sessions.Master_Session;
                begin
-                  if Limits.Max_Age_Days > 0
-                    and then Limits.Max_Storage_Bytes > 0
-                  then
-                     declare
-                        Result : constant Radar.Retention.Store.Cleanup_Result
-                          := Radar.Retention.Store.Cleanup (DB, Limits);
-                     begin
-                        Ada.Text_IO.Put_Line
-                          ("항적 보관 정리 완료: 삭제"
-                           & Natural'Image (Result.Deleted_Rows)
-                           & "건, 사용량"
-                           & Long_Long_Integer'Image (Result.Used_After)
-                           & "/"
-                           & Long_Long_Integer'Image (Limits.Max_Storage_Bytes)
-                           & " 바이트");
-                     end;
-                  end if;
+                  Factory.Create
+                    (Ada.Environment_Variables.Value ("DATABASE_URL"));
+                  DB := Factory.Get_Master_Session;
+                  declare
+                     Limits : constant Radar.Retention.Store.Policy
+                       := Radar.Retention.Store.Read_Policy (DB);
+                  begin
+                     if Limits.Max_Age_Days > 0
+                       and then Limits.Max_Storage_Bytes > 0
+                     then
+                        declare
+                           Result : constant Radar.Retention.Store.Cleanup_Result
+                             := Radar.Retention.Store.Cleanup (DB, Limits);
+                        begin
+                           Radar.Retention.Store.Record_Run (DB, Limits, Result);
+                           Ada.Text_IO.Put_Line
+                             ("항적 보관 정리 완료: 삭제"
+                              & Natural'Image (Result.Deleted_Rows)
+                              & "건, 사용량"
+                              & Long_Long_Integer'Image (Result.Used_After)
+                              & "/"
+                              & Long_Long_Integer'Image
+                                (Limits.Max_Storage_Bytes)
+                              & " 바이트");
+                        end;
+                     end if;
+                  end;
                end;
+            exception
+               when Error : others =>
+                  Ada.Text_IO.Put_Line
+                    (Ada.Text_IO.Standard_Error,
+                     "항적 보관 정리 실패: "
+                     & Ada.Exceptions.Exception_Name (Error));
             end;
-         exception
-            when Error : others =>
-               Ada.Text_IO.Put_Line
-                 (Ada.Text_IO.Standard_Error,
-                  "항적 보관 정리 실패: "
-                  & Ada.Exceptions.Exception_Name (Error));
-         end;
-         Next_Run := Next_Run + Seconds (60);
-      end loop;
+            Next_Run := Next_Run + Seconds (60);
+         end loop;
+      end if;
    end Retention_Worker;
 
    function Has_Start_Command return Boolean is
@@ -169,6 +180,7 @@ begin
      and then Ada.Command_Line.Argument (1) = "demo"
    then
       Demo;
+      Retention_Worker.Stop;
       return;
    end if;
 
@@ -181,16 +193,12 @@ begin
       Server_Commands.Run (Context, Arguments);
    exception
       when others =>
-         if Has_Start_Command then
-            Retention_Worker.Stop;
-         end if;
          raise;
    end;
-   if Has_Start_Command then
-      Retention_Worker.Stop;
-   end if;
+   Retention_Worker.Stop;
 exception
    when Error : others =>
+      Retention_Worker.Stop;
       Ada.Text_IO.Put_Line
         (Ada.Text_IO.Standard_Error,
          Ada.Exceptions.Exception_Information (Error));

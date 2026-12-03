@@ -89,4 +89,61 @@ package body Radar.Retention.Store is
       Result.Completed_At := Ada.Calendar.Clock;
       return Result;
    end Cleanup;
+
+   procedure Record_Run (DB : in out ADO.Sessions.Master_Session;
+                         Limits : Policy;
+                         Result : Cleanup_Result) is
+      Store : ADO.Statements.Update_Statement
+        := DB.Create_Statement
+          ("INSERT INTO radar_retention_run"
+           & " (id, completed_at, max_age_days, max_storage_bytes,"
+           & " used_before_bytes, used_after_bytes, deleted_rows, result_status)"
+           & " VALUES (1, ?, CAST(? AS bigint), CAST(? AS bigint),"
+           & " CAST(? AS bigint), CAST(? AS bigint), CAST(? AS bigint), 'completed')"
+           & " ON CONFLICT (id) DO UPDATE SET"
+           & " completed_at = EXCLUDED.completed_at,"
+           & " max_age_days = EXCLUDED.max_age_days,"
+           & " max_storage_bytes = EXCLUDED.max_storage_bytes,"
+           & " used_before_bytes = EXCLUDED.used_before_bytes,"
+           & " used_after_bytes = EXCLUDED.used_after_bytes,"
+           & " deleted_rows = EXCLUDED.deleted_rows,"
+           & " result_status = EXCLUDED.result_status");
+      Changed : Integer;
+   begin
+      Store.Add_Param (Result.Completed_At);
+      Store.Add_Param (Limits.Max_Age_Days);
+      Store.Add_Param (Limits.Max_Storage_Bytes);
+      Store.Add_Param (Result.Used_Before);
+      Store.Add_Param (Result.Used_After);
+      Store.Add_Param (Long_Long_Integer (Result.Deleted_Rows));
+      Store.Execute (Changed);
+   end Record_Run;
+
+   function Last_Run (DB : in out ADO.Sessions.Master_Session)
+                      return Run_Summary is
+      Query : ADO.Statements.Query_Statement
+        := DB.Create_Statement
+          ("SELECT CAST(completed_at AS text), CAST(max_age_days AS text),"
+           & " CAST(max_storage_bytes AS text), CAST(used_before_bytes AS text),"
+           & " CAST(used_after_bytes AS text), CAST(deleted_rows AS text),"
+           & " result_status FROM radar_retention_run WHERE id = 1");
+      Result : Run_Summary;
+   begin
+      Query.Execute;
+      if Query.Has_Elements then
+         Result.Has_Run := True;
+         Result.Completed_At := Ada.Strings.Unbounded.To_Unbounded_String
+           (Query.Get_String (0));
+         Result.Limits.Max_Age_Days := Long_Long_Integer'Value
+           (Query.Get_String (1));
+         Result.Limits.Max_Storage_Bytes := Long_Long_Integer'Value
+           (Query.Get_String (2));
+         Result.Used_Before := Long_Long_Integer'Value (Query.Get_String (3));
+         Result.Used_After := Long_Long_Integer'Value (Query.Get_String (4));
+         Result.Deleted_Rows := Long_Long_Integer'Value (Query.Get_String (5));
+         Result.Status := Ada.Strings.Unbounded.To_Unbounded_String
+           (Query.Get_String (6));
+      end if;
+      return Result;
+   end Last_Run;
 end Radar.Retention.Store;

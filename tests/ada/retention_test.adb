@@ -47,6 +47,12 @@ begin
       & "id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,"
       & "collected_at TIMESTAMPTZ NOT NULL, payload TEXT NOT NULL)");
    Execute_SQL
+     ("CREATE TEMP TABLE radar_retention_run ("
+      & "id SMALLINT PRIMARY KEY, completed_at TIMESTAMPTZ NOT NULL,"
+      & "max_age_days BIGINT NOT NULL, max_storage_bytes BIGINT NOT NULL,"
+      & "used_before_bytes BIGINT NOT NULL, used_after_bytes BIGINT NOT NULL,"
+      & "deleted_rows BIGINT NOT NULL, result_status VARCHAR(16) NOT NULL)");
+   Execute_SQL
      ("INSERT INTO radar_track_observation (collected_at, payload) VALUES "
       & "(CURRENT_TIMESTAMP - INTERVAL '10 days', 'SAME_SIZE_RECORD'), "
       & "(CURRENT_TIMESTAMP - INTERVAL '2 days', 'SAME_SIZE_RECORD'), "
@@ -83,6 +89,22 @@ begin
         (Count_Payload ("SAME_SIZE_RECORD") = 1,
          "용량 제한에 맞춰 최신 행 하나만 보존하지 않음");
       Require (By_Size.Used_After <= One_Row_Bytes, "용량 한도를 지키지 않음");
+      Radar.Retention.Store.Record_Run
+        (DB,
+         (Max_Age_Days => 36_500, Max_Storage_Bytes => One_Row_Bytes),
+         By_Size);
+      declare
+         Summary : constant Radar.Retention.Store.Run_Summary
+           := Radar.Retention.Store.Last_Run (DB);
+      begin
+         Require (Summary.Has_Run, "마지막 정리 결과를 저장하지 않음");
+         Require (Summary.Deleted_Rows = 1, "저장된 정리 삭제 수가 다름");
+         Require
+           (Summary.Used_After = By_Size.Used_After,
+            "저장된 실행 후 사용량이 다름:"
+            & Long_Long_Integer'Image (Summary.Used_After)
+            & "/" & Long_Long_Integer'Image (By_Size.Used_After));
+      end;
    end;
 
    Ada.Text_IO.Put_Line ("항적 보관 정리 테스트 통과");
