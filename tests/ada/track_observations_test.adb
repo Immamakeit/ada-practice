@@ -175,11 +175,10 @@ begin
       Delete : ADO.Statements.Update_Statement
         := DB.Create_Statement
           ("DELETE FROM radar_track_observation"
-           & " WHERE icao24 = ? AND last_contact_at = ?");
+           & " WHERE icao24 = ?");
       Changed : Integer;
    begin
       Delete.Add_Param (Test_Icao);
-      Delete.Add_Param (Item.Last_Contact_At);
       Delete.Execute (Changed);
    end;
 
