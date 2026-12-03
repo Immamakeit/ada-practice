@@ -41,6 +41,29 @@ class RetentionConfigurationContractTests(unittest.TestCase):
         self.assertIn("radar_retention_config", body)
         self.assertIn("CSRF_ATTRIBUTE", body)
 
+    def test_retention_cleanup_combines_age_and_logical_size_and_only_deletes_tracks(self):
+        store_spec = PROJECT_ROOT / "src/radar-retention-store.ads"
+        store_body = PROJECT_ROOT / "src/radar-retention-store.adb"
+        self.assertTrue(store_spec.exists())
+        self.assertTrue(store_body.exists())
+
+        spec = store_spec.read_text(encoding="utf-8")
+        body = store_body.read_text(encoding="utf-8")
+        self.assertIn("function Cleanup", spec)
+        self.assertIn("max_age_days", body)
+        self.assertIn("max_storage_bytes", body)
+        self.assertIn("pg_column_size", body)
+        self.assertIn("collected_at", body)
+        self.assertIn("radar_track_observation", body)
+        self.assertNotIn("DELETE FROM awa_user", body)
+        self.assertNotIn("DELETE FROM radar_user_settings", body)
+
+    def test_background_cleanup_worker_is_started_with_the_web_server(self):
+        main = (PROJECT_ROOT / "src/ada_practice.adb").read_text(encoding="utf-8")
+        self.assertIn("Retention_Worker", main)
+        self.assertIn("Radar.Retention.Store.Cleanup", main)
+        self.assertIn("Retention_Worker.Start", main)
+
 
 if __name__ == "__main__":
     unittest.main()

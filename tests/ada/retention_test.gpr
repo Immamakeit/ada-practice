@@ -1,0 +1,8 @@
+with "../../ada_practice.gpr";
+
+project Retention_Test is
+   for Source_Dirs use (".");
+   for Main use ("retention_test.adb");
+   for Object_Dir use "/build/obj/retention-test";
+   for Exec_Dir use "/build/bin";
+end Retention_Test;
