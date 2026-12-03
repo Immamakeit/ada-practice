@@ -1,8 +1,14 @@
+with Ada.Calendar;
 with ADO.Statements;
 with ADO.Parameters;
 with Ada.Strings.Unbounded;
 
 package body Radar.Observations.Store is
+   use type Ada.Calendar.Time;
+
+   function Is_Hex_Digit (Value : Character) return Boolean is
+     (Value in '0' .. '9' or else Value in 'a' .. 'f' or else Value in 'A' .. 'F');
+
    procedure Add_Optional (Query : in out ADO.Statements.Update_Statement;
                            Value : in Radar.Observations.Optional_Real) is
    begin
@@ -70,4 +76,87 @@ package body Radar.Observations.Store is
       Query.Add_Param (Item.Collected_At);
       Query.Execute (Changed);
    end Save;
+
+   function Search (DB         : in out ADO.Sessions.Master_Session;
+                    Icao24     : String;
+                    From_Time  : Ada.Calendar.Time;
+                    Until_Time : Ada.Calendar.Time)
+                    return Observation_Vectors.Vector is
+      Result : Observation_Vectors.Vector;
+      Query  : ADO.Statements.Query_Statement
+        := DB.Create_Statement
+          ("SELECT icao24, callsign, origin_country, observed_at,"
+           & " last_contact_at, longitude, latitude, baro_altitude, on_ground,"
+           & " velocity, true_track, vertical_rate, geo_altitude, squawk, spi,"
+           & " position_source, category, collected_at"
+           & " FROM radar_track_observation"
+           & " WHERE icao24 = ? AND observed_at IS NOT NULL"
+           & " AND observed_at >= ? AND observed_at <= ?"
+           & " ORDER BY observed_at, collected_at");
+   begin
+      if Icao24'Length /= 6
+        or else not (for all C of Icao24 => Is_Hex_Digit (C))
+        or else From_Time > Until_Time
+      then
+         return Result;
+      end if;
+
+      Query.Add_Param (Icao24);
+      Query.Add_Param (From_Time);
+      Query.Add_Param (Until_Time);
+      Query.Execute;
+      while Query.Has_Elements loop
+         declare
+            Item : Radar.Observations.Observation;
+         begin
+            Item.Icao24 := Ada.Strings.Unbounded.To_Unbounded_String
+              (Query.Get_String (0));
+            Item.Callsign := Ada.Strings.Unbounded.To_Unbounded_String
+              (Query.Get_String (1));
+            Item.Origin_Country := Ada.Strings.Unbounded.To_Unbounded_String
+              (Query.Get_String (2));
+            Item.Observed_At := (Has_Value => True, Value => Query.Get_Time (3));
+            Item.Last_Contact_At := Query.Get_Time (4);
+            if not Query.Is_Null (5) then
+               Item.Longitude := (Has_Value => True, Value => Query.Get_Long_Float (5));
+            end if;
+            if not Query.Is_Null (6) then
+               Item.Latitude := (Has_Value => True, Value => Query.Get_Long_Float (6));
+            end if;
+            if not Query.Is_Null (7) then
+               Item.Baro_Altitude := (Has_Value => True, Value => Query.Get_Long_Float (7));
+            end if;
+            Item.On_Ground := Query.Get_Boolean (8);
+            if not Query.Is_Null (9) then
+               Item.Velocity := (Has_Value => True, Value => Query.Get_Long_Float (9));
+            end if;
+            if not Query.Is_Null (10) then
+               Item.True_Track := (Has_Value => True, Value => Query.Get_Long_Float (10));
+            end if;
+            if not Query.Is_Null (11) then
+               Item.Vertical_Rate :=
+                 (Has_Value => True, Value => Query.Get_Long_Float (11));
+            end if;
+            if not Query.Is_Null (12) then
+               Item.Geo_Altitude :=
+                 (Has_Value => True, Value => Query.Get_Long_Float (12));
+            end if;
+            Item.Squawk := Ada.Strings.Unbounded.To_Unbounded_String
+              (Query.Get_String (13));
+            Item.Spi := Query.Get_Boolean (14);
+            if not Query.Is_Null (15) then
+               Item.Position_Source :=
+                 (Has_Value => True, Value => Query.Get_Integer (15));
+            end if;
+            if not Query.Is_Null (16) then
+               Item.Category :=
+                 (Has_Value => True, Value => Query.Get_Integer (16));
+            end if;
+            Item.Collected_At := Query.Get_Time (17);
+            Result.Append (Item);
+         end;
+         Query.Next;
+      end loop;
+      return Result;
+   end Search;
 end Radar.Observations.Store;

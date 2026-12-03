@@ -1,4 +1,5 @@
 with Ada.Calendar;
+with Ada.Containers;
 with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with ADO;
@@ -12,6 +13,7 @@ with Radar.Observations.Store;
 procedure Track_Observations_Test is
    use Ada.Strings.Unbounded;
    use type Ada.Calendar.Time;
+   use type Ada.Containers.Count_Type;
 
    Item : Radar.Observations.Observation :=
      (Icao24          => To_Unbounded_String ("a1b2c3"),
@@ -35,6 +37,7 @@ procedure Track_Observations_Test is
       Collected_At    => Ada.Calendar.Clock);
    Factory : ADO.Sessions.Factory.Session_Factory;
    DB      : ADO.Sessions.Master_Session;
+   Tracks  : Radar.Observations.Store.Observation_Vectors.Vector;
 
    procedure Require (Condition : Boolean; Message : String) is
    begin
@@ -67,6 +70,14 @@ begin
    Item.Icao24 := To_Unbounded_String ("ffffff");
    Radar.Observations.Store.Save (DB, Item);
    Radar.Observations.Store.Save (DB, Item);
+
+   Tracks := Radar.Observations.Store.Search
+     (DB, "ffffff", Ada.Calendar.Clock - 60.0, Ada.Calendar.Clock);
+   Require (Tracks.Length = 1, "항공기·시간 범위 조회 결과가 다름");
+   Require
+     (Tracks.First_Element.Longitude.Has_Value
+      and then Tracks.First_Element.Longitude.Value < -122.0,
+      "재생 조회 좌표가 저장값과 다름");
 
    declare
       Query : ADO.Statements.Query_Statement

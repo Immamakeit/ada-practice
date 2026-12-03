@@ -28,6 +28,20 @@ class TrackStorageContractTests(unittest.TestCase):
         self.assertIn("collected_at", store)
         self.assertIn("INSERT INTO radar_track_observation", store)
 
+    def test_replay_store_filters_by_aircraft_and_period_in_time_order(self):
+        store_spec = (PROJECT_ROOT / "src/radar-observations-store.ads").read_text(
+            encoding="utf-8"
+        )
+        store_body = (PROJECT_ROOT / "src/radar-observations-store.adb").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("function Search", store_spec)
+        self.assertIn("From_Time", store_spec)
+        self.assertIn("Until_Time", store_spec)
+        self.assertIn("ORDER BY observed_at, collected_at", store_body)
+        self.assertIn("icao24 = ?", store_body)
+
 
 if __name__ == "__main__":
     unittest.main()
