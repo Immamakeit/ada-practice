@@ -105,15 +105,11 @@ procedure Ada_Practice is
       end if;
    end Retention_Worker;
 
-   function Has_Start_Command return Boolean is
+   function Retention_Worker_Enabled return Boolean is
    begin
-      for Index in 1 .. Ada.Command_Line.Argument_Count loop
-         if Ada.Command_Line.Argument (Index) = "start" then
-            return True;
-         end if;
-      end loop;
-      return False;
-   end Has_Start_Command;
+      return Ada.Environment_Variables.Exists ("RADAR_RETENTION_WORKER")
+        and then Ada.Environment_Variables.Value ("RADAR_RETENTION_WORKER") = "1";
+   end Retention_Worker_Enabled;
 
    procedure Demo is
       use Ada.Real_Time;
@@ -186,7 +182,7 @@ begin
 
    ADO.Postgresql.Initialize;
    Server_Commands.WS.Register_Application ("/radar", App.all'Access);
-   if Has_Start_Command then
+   if Retention_Worker_Enabled then
       Retention_Worker.Start;
    end if;
    begin

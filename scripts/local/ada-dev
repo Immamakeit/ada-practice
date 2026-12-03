@@ -169,6 +169,9 @@ EOF
     printf '\nview.ext=.html\n' >> /workspace/config/radar.properties
   fi
   export DATABASE_URL='postgresql://ada_practice@db:5432/ada_practice'
+  if [[ $mode == preview || $mode == server ]]; then
+    export RADAR_RETENTION_WORKER=1
+  fi
   /usr/local/bin/bootstrap-db "$awa_root"
 fi
 

@@ -60,9 +60,14 @@ class RetentionConfigurationContractTests(unittest.TestCase):
 
     def test_background_cleanup_worker_is_started_with_the_web_server(self):
         main = (PROJECT_ROOT / "src/ada_practice.adb").read_text(encoding="utf-8")
+        script = (PROJECT_ROOT / "scripts/local/ada-dev").read_text(
+            encoding="utf-8"
+        )
         self.assertIn("Retention_Worker", main)
         self.assertIn("Radar.Retention.Store.Cleanup", main)
         self.assertIn("Retention_Worker.Start", main)
+        self.assertIn('Value ("RADAR_RETENTION_WORKER")', main)
+        self.assertIn("RADAR_RETENTION_WORKER=1", script)
 
     def test_retention_run_result_is_persisted_and_shown_to_admin(self):
         migration = (
