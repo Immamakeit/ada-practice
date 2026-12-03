@@ -16,9 +16,9 @@
 
 - [x] **구현 단위:** 항적 관측값을 Ada 자료형으로 검증하고 원본·수집 시각을 구분해 공용 DB에 저장한다.
   - 직접 확인 시나리오: `docker compose exec -T ada sh -lc 'export ALIRE_SETTINGS_DIR=/build/alire/settings; export MAKEFLAGS=DEBUG=false; cd /workspace; alr exec -- gprbuild -P tests/ada/ada_practice_tests.gpr -XUTIL_TIME_64=no --relocate-build-tree=/build --root-dir=/workspace && /build/bin/track_observations_test'`를 실행한다.
-  - 기대 결과: 좌표·ICAO24 검증, 중복 방지, 원본·수집 시각 분리와 시간 범위 조회 테스트가 통과하고 테스트 관측값은 정리된다.
+  - 기대 결과: OpenSky 상태 벡터 JSON 변환, 좌표·ICAO24 검증, 중복 방지, 원본·수집 시각 분리와 시간 범위 조회 테스트가 통과하고 테스트 관측값은 정리된다.
   - 사용자 확인: 대기
-  - 구현 커밋: `5619c54`, `31483f7`
+  - 구현 커밋: `5619c54`, `31483f7`, `3d776b4`
 
 - [ ] **구현 단위:** Ada 수집기가 OpenSky API에서 상태 벡터를 가져오고 요청 제한·오류에 대응한다.
   - 직접 확인 시나리오: OpenSky 설정을 완료한 상태에서 수집을 시작하고, 이후 테스트 환경에서 제한 응답 또는 연결 오류를 발생시켜 로그와 관리자 상태를 확인한다.
