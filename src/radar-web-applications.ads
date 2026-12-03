@@ -14,6 +14,7 @@ with Radar.Settings.Servlets;
 with Radar.Collection.Servlets;
 with Radar.Map.Servlets;
 with Radar.Replay.Servlets;
+with Radar.Retention.Servlets;
 
 package Radar.Web.Applications is
    type Application is new AWA.Applications.Application with private;
@@ -46,5 +47,6 @@ private
       Collection_Settings : aliased Radar.Collection.Servlets.Collection_Settings_Servlet;
       Observations        : aliased Radar.Map.Servlets.Observations_Servlet;
       Replay_Data         : aliased Radar.Replay.Servlets.Replay_Data_Servlet;
+      Retention_Settings  : aliased Radar.Retention.Servlets.Retention_Settings_Servlet;
    end record;
 end Radar.Web.Applications;

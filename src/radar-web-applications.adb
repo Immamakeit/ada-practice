@@ -27,6 +27,9 @@ package body Radar.Web.Applications is
       App.Add_Servlet
         (Name => "replay",
          Server => App.Self.Replay_Data'Access);
+      App.Add_Servlet
+        (Name => "retention-settings",
+         Server => App.Self.Retention_Settings'Access);
    end Initialize_Servlets;
 
    overriding

@@ -96,6 +96,10 @@ EOF
     <servlet-name>replay</servlet-name>
     <url-pattern>/replay</url-pattern>
   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>retention-settings</servlet-name>
+    <url-pattern>/retention-settings</url-pattern>
+  </servlet-mapping>
   <url-policy>
     <permission>logged-user</permission>
     <url-pattern>/workspaces/.*</url-pattern>
@@ -104,6 +108,7 @@ EOF
     <url-pattern>/collection-settings</url-pattern>
     <url-pattern>/observations</url-pattern>
     <url-pattern>/replay</url-pattern>
+    <url-pattern>/retention-settings</url-pattern>
   </url-policy>
   <filter-mapping>
     <filter-name>auth-filter</filter-name>
@@ -141,6 +146,14 @@ EOF
   <filter-mapping>
     <filter-name>auth-filter</filter-name>
     <url-pattern>/replay</url-pattern>
+  </filter-mapping>
+  <filter-mapping>
+    <filter-name>auth-filter</filter-name>
+    <url-pattern>/retention-settings</url-pattern>
+  </filter-mapping>
+  <filter-mapping>
+    <filter-name>service</filter-name>
+    <url-pattern>/retention-settings</url-pattern>
   </filter-mapping>
   <filter-mapping>
     <filter-name>service</filter-name>
