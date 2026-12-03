@@ -9,6 +9,8 @@ class PreviewHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             content_type, data = "text/html", PAGE.read_bytes()
+        elif self.path == "/version":
+            content_type, data = "text/plain", str(PAGE.stat().st_mtime_ns).encode("ascii")
         elif self.path == "/healthz":
             content_type, data = "text/plain", b"OK"
         elif self.path == "/output":

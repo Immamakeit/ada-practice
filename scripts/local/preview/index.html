@@ -16,6 +16,24 @@
 </main>
 <script>
   const output = document.querySelector('#output');
+  let pageVersion;
+
+  async function checkPageVersion() {
+    try {
+      const response = await fetch('/version', { cache: 'no-store' });
+      if (!response.ok) throw new Error(response.status);
+      const version = await response.text();
+      if (pageVersion && version !== pageVersion) {
+        location.reload();
+        return;
+      }
+      pageVersion = version;
+    } catch {
+      // 서버가 잠시 재시작 중이면 다음 확인 때 다시 시도한다.
+    } finally {
+      setTimeout(checkPageVersion, 500);
+    }
+  }
 
   async function refresh() {
     try {
@@ -31,5 +49,6 @@
   }
 
   refresh();
+  checkPageVersion();
 </script>
 </html>
