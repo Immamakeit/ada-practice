@@ -19,16 +19,19 @@
    - 기대 결과: 관리자 화면에 다섯 값이 복원된다. 일반 사용자는 HTTP 403으로 거부된다. DB의 `radar_collection_config`에는 설정 한 행이 있다.
 2. Ada 관측값 검증·DB 저장 테스트를 실행한다: `docker compose exec -T ada sh -lc 'export ALIRE_SETTINGS_DIR=/build/alire/settings; export MAKEFLAGS=DEBUG=false; cd /workspace; alr exec -- gprbuild -P tests/ada/ada_practice_tests.gpr -XUTIL_TIME_64=no --relocate-build-tree=/build --root-dir=/workspace && /build/bin/track_observations_test'`.
    - 기대 결과: OpenSky 상태 벡터 JSON의 정상 위치와 누락 좌표가 올바르게 변환되고, 잘못된 ICAO24·좌표는 거부된다. 중복 저장은 한 행으로 유지되며 원본 시각·수집 시각과 항공기별 시간 범위 조회가 확인된다. 테스트 관측값은 실행 종료 전에 삭제된다.
-3. 수집을 시작하고 성공·제한·오류 상태를 확인한다.
+3. 지도 API에 테스트 위치를 넣는다: `docker compose exec -T db psql -U ada_practice -d ada_practice -c "INSERT INTO radar_track_observation (icao24,callsign,origin_country,observed_at,last_contact_at,longitude,latitude,baro_altitude,on_ground,velocity,true_track,vertical_rate,geo_altitude,squawk,spi,position_source,category,collected_at) VALUES ('c0ffee','MAPTEST','Test',now()-interval '2 seconds',now()-interval '1 second',129.0,35.1,10000,false,220,90,0,10000,'0000',false,0,1,now());"`.
+   로그인한 브라우저에서 `http://localhost:8080/radar/observations?min_latitude=32&max_latitude=40&min_longitude=124&max_longitude=132`를 연다. 로그아웃된 시크릿 창에서 같은 주소를 연 뒤, 로그인한 창에서 위도 `91`~`100`으로 바꿔 다시 연다.
+   - 기대 결과: 로그인 사용자는 `c0ffee`와 위도 `35.1`, 경도 `129.0`이 든 JSON 배열을 본다. 로그아웃 사용자는 로그인 화면으로 이동하고, 잘못된 좌표 범위는 HTTP 400으로 거부된다.
+4. 수집을 시작하고 성공·제한·오류 상태를 확인한다.
    - 기대 결과: 응답 제한과 연결 오류가 구분되고 마지막 성공 시각을 확인할 수 있다.
-4. 수집된 위치를 DB에서 확인하고 지도를 연다.
+5. 수집된 위치를 DB에서 확인하고 지도를 연다.
    - 기대 결과: 원본 시각과 수집 시각이 구별되며 위치가 있는 항공기만 지도에 표시된다.
-5. 표식, 검색, 기본 필터와 사용자 표시 영역을 조작한다.
+6. 표식, 검색, 기본 필터와 사용자 표시 영역을 조작한다.
    - 기대 결과: 항공기 상세가 보이고 사용자 화면 영역은 관리자 수집 설정에 영향을 주지 않는다.
 
 ## 정리
 
-- 구현 후 합성 항적과 테스트 설정을 제거하는 절차를 추가한다.
+- 테스트 위치를 제거한다: `docker compose exec -T db psql -U ada_practice -d ada_practice -c "DELETE FROM radar_track_observation WHERE icao24='c0ffee' AND callsign='MAPTEST';"`.
 
 ## 확인 기록
 
