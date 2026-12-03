@@ -1,0 +1,8 @@
+with "../../ada_practice.gpr";
+
+project Ada_Practice_Tests is
+   for Source_Dirs use (".");
+   for Main use ("track_observations_test.adb");
+   for Object_Dir use "/build/obj/ada-practice-tests";
+   for Exec_Dir use "/build/bin";
+end Ada_Practice_Tests;

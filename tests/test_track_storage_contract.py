@@ -1,0 +1,33 @@
+import unittest
+from pathlib import Path
+
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+class TrackStorageContractTests(unittest.TestCase):
+    def test_observation_schema_keeps_source_and_collection_times_separate(self):
+        migration = (
+            PROJECT_ROOT
+            / "db/migrate/radar_practice/4/001-postgresql-track-observations.sql"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("radar_track_observation", migration)
+        self.assertIn("observed_at", migration)
+        self.assertIn("collected_at", migration)
+        self.assertIn("UNIQUE (icao24, last_contact_at)", migration)
+
+    def test_ada_store_validates_locations_and_persists_observations(self):
+        store = (PROJECT_ROOT / "src/radar-observations-store.adb").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("Is_Valid_Observation", store)
+        self.assertIn("latitude", store)
+        self.assertIn("longitude", store)
+        self.assertIn("collected_at", store)
+        self.assertIn("INSERT INTO radar_track_observation", store)
+
+
+if __name__ == "__main__":
+    unittest.main()
