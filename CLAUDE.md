@@ -1,9 +1,10 @@
 # Claude Code 프로젝트 안내
 
-Claude Code는 작업을 시작하기 전에 프로젝트 루트의 [AGENTS.md](AGENTS.md)와 [PRD.md](PRD.md)를 읽는다.
+Claude Code는 작업을 시작하기 전에 프로젝트 루트의 [AGENTS.md](AGENTS.md), [PRD.md](PRD.md), [MVPs/README.md](MVPs/README.md)를 읽고, 작업 대상 MVP의 기능 문서도 확인한다.
 
 - 프로젝트 공통 규칙의 기준은 [`AGENTS.md`](AGENTS.md)다. 공통 규칙을 이 파일에 복사해 별도로 유지하지 않는다.
 - [`AGENTS.md`](AGENTS.md)는 이 `CLAUDE.md`를 함께 읽도록 안내한다. 두 문서는 서로를 참조하는 프로젝트 지침 쌍이다.
 - Claude 전용 추가 규칙이 필요하면 이 파일에만 적되, `AGENTS.md`의 공통 규칙이나 `PRD.md`와 충돌하지 않게 한다.
+- MVP 체크박스는 실제 구현·관련 테스트 통과·별도 커밋 후에만 완료 처리한다. 각 항목에는 직접 확인 시나리오와 기대 결과를 둔다. 상세 절차는 [`AGENTS.md`](AGENTS.md)를 따른다.
 - 공통 규칙을 변경할 때는 `AGENTS.md`를 기준으로 갱신하고, 같은 작업에서 두 파일의 상호참조와 일관성을 확인한다.
 - 지침끼리 충돌하면 어느 쪽이 우선인지 추측하지 않는다. 작업을 멈추고 충돌 내용과 선택지를 제시해 사용자에게 확정받는다.
