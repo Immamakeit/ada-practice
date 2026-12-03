@@ -10,6 +10,7 @@ with Servlet.Filters.Cache_Control;
 with Servlet.Filters.Dump;
 with Servlet.Security.Servlets;
 with Radar.Accounts.Servlets;
+with Radar.Settings.Servlets;
 
 package Radar.Web.Applications is
    type Application is new AWA.Applications.Application with private;
@@ -38,5 +39,6 @@ private
       User_Module    : aliased AWA.Users.Modules.User_Module;
       Mail_Module    : aliased AWA.Mail.Modules.Mail_Module;
       Account_Admin  : aliased Radar.Accounts.Servlets.Account_Admin_Servlet;
+      Preferences    : aliased Radar.Settings.Servlets.Preferences_Servlet;
    end record;
 end Radar.Web.Applications;

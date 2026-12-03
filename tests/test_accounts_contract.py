@@ -155,5 +155,25 @@ class AccountsIntegrationContractTests(unittest.TestCase):
         self.assertIn("이미 등록된 이메일입니다.", accounts)
 
 
+    def test_personal_settings_route_is_registered_for_authenticated_users(self):
+        script = (PROJECT_ROOT / "scripts/local/ada-dev").read_text(encoding="utf-8")
+        applications = (PROJECT_ROOT / "src/radar-web-applications.adb").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn('Name => "preferences"', applications)
+        self.assertIn("/preferences", script)
+
+    def test_personal_settings_are_bound_to_the_authenticated_user(self):
+        settings = (PROJECT_ROOT / "src/radar-settings-servlets.adb").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("Get_User_Identifier", settings)
+        self.assertIn("radar_user_settings", settings)
+        self.assertIn("ON CONFLICT (user_id)", settings)
+        self.assertIn("csrf", settings.lower())
+
+
 if __name__ == "__main__":
     unittest.main()

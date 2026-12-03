@@ -74,10 +74,15 @@ EOF
     <servlet-name>accounts</servlet-name>
     <url-pattern>/account-management</url-pattern>
   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>preferences</servlet-name>
+    <url-pattern>/preferences</url-pattern>
+  </servlet-mapping>
   <url-policy>
     <permission>logged-user</permission>
     <url-pattern>/workspaces/.*</url-pattern>
     <url-pattern>/account-management</url-pattern>
+    <url-pattern>/preferences</url-pattern>
   </url-policy>
   <filter-mapping>
     <filter-name>auth-filter</filter-name>
@@ -87,6 +92,14 @@ EOF
   <filter-mapping>
     <filter-name>service</filter-name>
     <url-pattern>/account-management</url-pattern>
+  </filter-mapping>
+  <filter-mapping>
+    <filter-name>auth-filter</filter-name>
+    <url-pattern>/preferences</url-pattern>
+  </filter-mapping>
+  <filter-mapping>
+    <filter-name>service</filter-name>
+    <url-pattern>/preferences</url-pattern>
   </filter-mapping>
 </module>
 EOF

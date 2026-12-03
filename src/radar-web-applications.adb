@@ -16,6 +16,8 @@ package body Radar.Web.Applications is
         (Name => "verify-auth", Server => App.Self.Verify_Auth'Access);
       App.Add_Servlet
         (Name => "accounts", Server => App.Self.Account_Admin'Access);
+      App.Add_Servlet
+        (Name => "preferences", Server => App.Self.Preferences'Access);
    end Initialize_Servlets;
 
    overriding
