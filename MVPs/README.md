@@ -9,7 +9,7 @@
 | 우선순위 | 기능 | 문서 | 상태 |
 |---|---|---|---|
 | 001 | 로컬 개발환경 | [개발환경](001_local_development/README.md) | 구현 완료 · 사용자 확인 일부 통과 |
-| 002 | 계정과 개인 설정 | [계정·설정](002_accounts_personal_settings/README.md) | 구현 전 |
+| 002 | 계정과 개인 설정 | [계정·설정](002_accounts_personal_settings/README.md) | 결정 확정 · 구현 전 |
 | 003 | 실시간 항적 지도 탐색 | [지도·항적](003_live_tracking_map/README.md) | 구현 전 · 핵심 기능 |
 | 004 | 가상 교신 시뮬레이션 | [가상 교신](004_virtual_radio_simulation/README.md) | 구현 전 · 핵심 기능 |
 | 005 | 공용 항적 재생 | [항적 재생](005_track_replay/README.md) | 구현 전 |
