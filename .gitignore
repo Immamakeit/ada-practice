@@ -1,5 +1,11 @@
-/alire/
+/alire/*
+!/alire/
+!/alire/alire.lock
 /config/
+!/config/
+/config/*
+!/config/.gitkeep
 /obj/
 /bin/
 /.local/
+__pycache__/

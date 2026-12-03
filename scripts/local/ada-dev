@@ -6,12 +6,27 @@ exec 9>/build/.lock
 flock 9
 
 mode="${1:-compile}"
+if [[ ! -e /workspace/alire/alire.lock ]]; then
+  mkdir -p /workspace/alire
+  cp /opt/ada-project/alire.lock /workspace/alire/alire.lock
+fi
 if [[ $mode == preview ]]; then
   : > /build/preview.log
 fi
 
-gprbuild -p -P /workspace/ada_practice.gpr \
-  --relocate-build-tree=/build --root-dir=/workspace >&2
+alire_settings_dir="/build/alire/settings"
+mkdir -p "$alire_settings_dir"
+if [[ ! -e /build/alire/.toolchain-configured ]]; then
+  export ALIRE_SETTINGS_DIR="$alire_settings_dir"
+  alr settings --global --set cache.dir /build/alire/cache >&2
+  alr toolchain --select gnat_external=12.5.0 gprbuild=18.0.0 >&2
+  touch /build/alire/.toolchain-configured
+fi
+
+export ALIRE_SETTINGS_DIR="$alire_settings_dir"
+# AWS 24의 개발 모드 경고가 Werror 처리되어 멈추지 않도록 의존 라이브러리는 Release로 빌드한다.
+export MAKEFLAGS="${MAKEFLAGS:+$MAKEFLAGS }DEBUG=false"
+alr build -- --relocate-build-tree=/build --root-dir=/workspace >&2
 
 case "$mode" in
   run) exec /build/bin/ada_practice ;;

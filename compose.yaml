@@ -17,13 +17,17 @@ services:
       retries: 15
 
   ada:
-    build: ./scripts/local
+    build:
+      context: .
+      dockerfile: scripts/local/Dockerfile
     image: ada-practice-dev
     init: true
     working_dir: /workspace
     volumes:
       - .:/workspace:ro
       - build:/build
+      - build:/workspace/alire
+      - build:/workspace/config
     command:
       - watchmedo
       - auto-restart

@@ -1,0 +1,1040 @@
+# THIS FILE IS GENERATED. DO NOT EDIT.
+
+[solution]
+[solution.context]
+solved = true
+[[solution.state]]
+crate = "ado"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "^2.5.0"
+[solution.state.release]
+authors = [
+"Stephane.Carrez@gmail.com",
+]
+description = "Ada Database Objects (Core library)"
+licenses = "Apache-2.0"
+long-description = "[![Build Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-ado/badges/build.json)](https://porion.vacs.fr/porion/projects/view/ada-ado/summary)\n[![Test Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-ado/badges/tests.json)](https://porion.vacs.fr/porion/projects/view/ada-ado/xunits)\n[![Coverage](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-ado/badges/coverage.json)](https://porion.vacs.fr/porion/projects/view/ada-ado/summary)\n[![Documentation Status](https://readthedocs.org/projects/ada-ado/badge/?version=latest)](https://ada-ado.readthedocs.io/en/latest/?badge=latest)\n\nAda Database Objects is an Ada05 library that provides\nobject relational mapping to access a database in Ada05.\nThe library supports Postgresql, MySQL, SQLite as databases.\nMost of the concepts developped for ADO come from the Java Hibernate ORM.\n\nThe ORM uses an YAML, XML mapping file or an UML model, a code generator and a runtime library\nfor the implementation.  It provides a database driver for [Postgresql](https://www.postgresql.org/),\n[MySQL](https://www.mysql.com/), [SQLite](https://www.sqlite.org/) or\n[SQLCipher](https://www.zetetic.net/sqlcipher/).  The ORM helps your\napplication by providing a mapping of your database tables directly in the target programming\nlanguage: Ada05 in our case.  The development process is the following:\n\n  * You design your database model either using a UML tool or by writing a YAML or XML description,\n  * You generate the Ada05 mapping files by using the [Dynamo](https://github.com/stcarrez/dynamo) code generator,\n  * You generate the SQL database tables by using the same tool,\n  * You write your application on top of the generated code that gives you direct and simplified access to your database.\n\n![ADO Development model](https://github.com/stcarrez/ada-ado/wiki/images/ado-orm.png)\n\nYou need at least one of these databases (or all of then).  The configure script will now\nfail if no supported database was found.  Check the [Database Drivers](#database-drivers)\nsection to install them and run the configure again after the installation.\n\n# Documentation\n\n  * [Ada Database Objects Programmer's Guide](https://ada-ado.readthedocs.io/en/latest/)\n  * [Persistence with Ada Database Objects](https://fr.slideshare.net/StephaneCarrez1/persistence-with-ada-database-objects-ado) FOSDEM 2019\n\n"
+maintainers = [
+"Stephane.Carrez@gmail.com",
+]
+maintainers-logins = [
+"stcarrez",
+]
+name = "ado"
+project-files = [
+"ado.gpr",
+]
+tags = [
+"database",
+"uml",
+"sql",
+]
+version = "2.5.0"
+website = "https://gitlab.com/stcarrez/ada-ado"
+[solution.state.release.configuration]
+auto_gpr_with = true
+disabled = true
+generate_ada = true
+generate_c = true
+generate_gpr = true
+output_dir = "config"
+[solution.state.release.gpr-externals]
+ADO_BUILD = [
+"distrib",
+"debug",
+"optimize",
+"profile",
+"coverage",
+]
+ADO_LIBRARY_TYPE = [
+"relocatable",
+"static",
+"static-pic",
+]
+[solution.state.release.origin]
+commit = "9071ae7cb3a82085f7d59fc5a387c9e834a5dd69"
+url = "git+https://gitlab.com/stcarrez/ada-ado.git"
+[[solution.state.release.depends-on]]
+utilada = "^2.8.0"
+utilada_xml = "^2.8.0"
+[[solution.state]]
+crate = "ado_postgresql"
+fulfilment = "solved"
+pinned = false
+transitivity = "direct"
+versions = "^2.5.0"
+[solution.state.release]
+authors = [
+"Stephane.Carrez@gmail.com",
+]
+description = "Ada Database Objects (PostgreSQL)"
+licenses = "Apache-2.0"
+long-description = "[![Build Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-ado/badges/build.json)](https://porion.vacs.fr/porion/projects/view/ada-ado/summary)\n[![Test Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-ado/badges/tests.json)](https://porion.vacs.fr/porion/projects/view/ada-ado/xunits)\n[![Coverage](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-ado/badges/coverage.json)](https://porion.vacs.fr/porion/projects/view/ada-ado/summary)\n[![Documentation Status](https://readthedocs.org/projects/ada-ado/badge/?version=latest)](https://ada-ado.readthedocs.io/en/latest/?badge=latest)\n\nThis is the PostgreSQL driver for the Ada Database Objects library.\n\n"
+maintainers = [
+"Stephane.Carrez@gmail.com",
+]
+maintainers-logins = [
+"stcarrez",
+]
+name = "ado_postgresql"
+project-files = [
+"ado_postgresql.gpr",
+]
+tags = [
+"database",
+"uml",
+"sql",
+"postgresql",
+]
+version = "2.5.0"
+website = "https://gitlab.com/stcarrez/ada-ado"
+[solution.state.release.configuration]
+auto_gpr_with = true
+disabled = true
+generate_ada = true
+generate_c = true
+generate_gpr = true
+output_dir = "config"
+[solution.state.release.origin]
+commit = "9071ae7cb3a82085f7d59fc5a387c9e834a5dd69"
+subdir = "./postgresql/"
+url = "git+https://gitlab.com/stcarrez/ada-ado.git"
+[[solution.state.release.depends-on]]
+ado = "^2.5.0"
+libpq = "*"
+[[solution.state]]
+crate = "awa"
+fulfilment = "solved"
+pinned = false
+transitivity = "direct"
+versions = "^2.5.0"
+[solution.state.release]
+authors = [
+"Stephane.Carrez@gmail.com",
+]
+description = "Ada Web Application"
+licenses = "Apache-2.0"
+long-description = "[![Build Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-util/badges/build.json)](https://porion.vacs.fr/porion/projects/view/ada-util/summary)\n[![Test Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-util/badges/tests.json)](https://porion.vacs.fr/porion/projects/view/ada-util/xunits)\n[![Coverage](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-util/badges/coverage.json)](https://porion.vacs.fr/porion/projects/view/ada-util/summary)\n[![Documentation Status](https://readthedocs.org/projects/ada-util/badge/?version=latest)](https://ada-util.readthedocs.io/en/latest/?badge=latest)\n\nAda Web Application is a framework to build a Web Application in Ada 2012.\nThe framework provides several ready to use and extendable modules that are common\nto many web application.  This includes the login, authentication, users, permissions,\nmanaging comments, tags, votes, documents, images.  It provides a complete blog,\nquestion and answers and a wiki module.\n\nAWA simplifies the Web Application development by taking care of user management with\nGoogle+, Facebook authentication and by providing the foundations on top of which you\ncan construct your own application.  AWA provides a powerful permission management\nthat gives flexibility to applications to grant access and protect your user's resources.\n\n![AWA Features](https://github.com/stcarrez/ada-awa/wiki/images/awa-features.png)\n\n# Documentation\n\nThe Ada Web Application programmer's guide describes how to setup the framework,\nhow you can setup and design your first web application with it,\nand it provides detailed description of AWA components:\n\n  * [Ada Web Application programmer's guide](https://ada-awa.readthedocs.io/en/latest/) [PDF](https://github.com/stcarrez/ada-awa/blob/master/awa/docs/awa-book.pdf)\n  * [Ada Database Objects Programmer's Guide](https://ada-ado.readthedocs.io/en/latest/)\n  * [Ada Security Programmer's Guide](https://ada-security.readthedocs.io/en/latest/)\n  * [Ada Utility Library Programmer's Guide](https://ada-util.readthedocs.io/en/latest/)\n\n"
+maintainers = [
+"Stephane.Carrez@gmail.com",
+]
+maintainers-logins = [
+"stcarrez",
+]
+name = "awa"
+project-files = [
+".alire/awa_blogs.gpr",
+".alire/awa.gpr",
+".alire/awa_settings.gpr",
+".alire/awa_wikis.gpr",
+".alire/awa_changelogs.gpr",
+".alire/awa_images.gpr",
+".alire/awa_setup.gpr",
+".alire/awa_workspaces.gpr",
+".alire/awa_comments.gpr",
+".alire/awa_jobs.gpr",
+".alire/awa_storages.gpr",
+".alire/awa_counters.gpr",
+".alire/awa_mail.gpr",
+".alire/awa_tags.gpr",
+".alire/awa_countries.gpr",
+".alire/awa_questions.gpr",
+".alire/awa_votes.gpr",
+]
+tags = [
+"web",
+"users",
+"jobs",
+"wiki",
+"framework",
+"storage",
+"blog",
+]
+version = "2.5.0"
+website = "https://gitlab.com/stcarrez/ada-awa"
+[solution.state.release.environment]
+[solution.state.release.environment.DYNAMO_SEARCH_PATH]
+prepend = "${CRATE_ROOT}/awa/plugins"
+[solution.state.release.environment.DYNAMO_UML_PATH]
+prepend = "${CRATE_ROOT}/awa/uml"
+[solution.state.release.gpr-externals]
+AWA_AWS_IMPL = [
+"none",
+"1",
+"2",
+"3",
+"4",
+]
+AWA_BUILD = [
+"distrib",
+"debug",
+"optimize",
+"profile",
+"coverage",
+]
+AWA_LIBRARY_TYPE = [
+"relocatable",
+"static",
+"static-pic",
+]
+[solution.state.release.gpr-set-externals]
+AWA_AWS_IMPL = "4"
+[solution.state.release.origin]
+commit = "e34bd6db1a23d6f47214d7001b3c0ce55a7cf54f"
+url = "git+https://github.com/stcarrez/ada-awa.git"
+[[solution.state.release.actions]]
+command = [
+"sh",
+"./alire-setup.sh",
+]
+directory = "."
+type = "post-fetch"
+[[solution.state.release.depends-on]]
+ado = "^2.4.0"
+aws = "~24.0"
+elada = "^1.8.6"
+keystoreada = "^1.4.0"
+security = "^1.5.0"
+serverfaces = "^1.6.0"
+servletada = "^1.7.0"
+utilada = "^2.6.0"
+utilada_xml = "^2.6.0"
+wikiada = "^1.4.1"
+[[solution.state]]
+crate = "aws"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "~24.0"
+[solution.state.release]
+authors = [
+"AdaCore",
+]
+description = "Ada Web Server"
+licenses = "GPL-3.0-only WITH GCC-exception-3.1"
+maintainers = [
+"chouteau@adacore.com",
+]
+maintainers-logins = [
+"Fabien-Chouteau",
+]
+name = "aws"
+project-files = [
+"install_dir/share/gpr/aws.gpr",
+]
+tags = [
+"aws",
+"web",
+"server",
+"http",
+"https",
+"soap",
+"wsdl",
+"ssl",
+]
+version = "24.0.0"
+website = "https://github.com/adacore/aws"
+[solution.state.release.origin]
+hashes = [
+"sha512:2b75fe6dc1bf676b6bd949354e352a94c918c109f8065179634ccba6e17329ba48163deb4bceb506eaf1e2a1446378bbe3439ea007a7dc5dd77286e56b497c4c",
+]
+url = "https://github.com/AdaCore/aws/releases/download/v24.0.0/aws-24.0.0-with-templates-parser.zip"
+[[solution.state.release.actions]]
+command = [
+"make",
+"setup",
+"ZLIB=false",
+"DEMOS=false",
+"LAL=false",
+"XMLADA=false",
+"SOCKET=openssl",
+"prefix=install_dir",
+"PRJ_BUILD=Release",
+]
+directory = "."
+type = "post-fetch"
+[[solution.state.release.actions]]
+command = [
+"make",
+"all",
+"ENABLE_SHARED=false",
+]
+directory = "."
+type = "post-fetch"
+[[solution.state.release.actions]]
+command = [
+"make",
+"install-lib-native",
+"install-tools-native",
+"--jobs=1",
+"ENABLE_SHARED=false",
+]
+directory = "."
+type = "post-fetch"
+[[solution.state.release.depends-on]]
+gnat = ">=12"
+gnatcoll = "~24.0.0"
+make = "*"
+openssl = "*"
+xmlada = "~24.0.0"
+[[solution.state]]
+crate = "elada"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "^1.8.6"
+[solution.state.release]
+authors = [
+"Stephane.Carrez@gmail.com",
+]
+description = "Expression Language Library (JSR245)"
+licenses = "Apache-2.0"
+long-description = "[![Build Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-el/badges/build.json)](https://porion.vacs.fr/porion/projects/view/ada-el/summary)\n[![Test Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-el/badges/tests.json)](https://porion.vacs.fr/porion/projects/view/ada-el/xunits)\n[![Coverage](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-el/badges/coverage.json)](https://porion.vacs.fr/porion/projects/view/ada-el/summary)\n\nThis Ada05 library provides the support for a simple Expression Language\nclose to the Java Unified Expression Language (EL).\n\nThe API provided by the EL library is inspired from the Java\nUnified Expression Language shared by the JSP 2.1 and JSF 1.2 technologies.\nSee Expression Language specification in JSR245\n(https://jcp.org/en/jsr/summary?id=245)\n\nThe EL expression is intensively used in web development applications built\non top of various Java technologies but also on top of\n[Ada Web Application](https://gitlab.com/stcarrez/ada-awa)\nand [Ada Server Faces](https://gitlab.com/stcarrez/ada-asf).\n\n\n"
+maintainers = [
+"Stephane.Carrez@gmail.com",
+]
+maintainers-logins = [
+"stcarrez",
+]
+name = "elada"
+project-files = [
+"elada.gpr",
+]
+tags = [
+"web",
+"expression",
+"expander",
+"parser",
+]
+version = "1.8.8"
+website = "https://gitlab.com/stcarrez/ada-el"
+[solution.state.release.configuration]
+auto_gpr_with = true
+disabled = true
+generate_ada = true
+generate_c = true
+generate_gpr = true
+output_dir = "config"
+[solution.state.release.gpr-externals]
+EL_BUILD = [
+"distrib",
+"debug",
+"optimize",
+"profile",
+"coverage",
+]
+EL_LIBRARY_TYPE = [
+"relocatable",
+"static",
+"static-pic",
+]
+[solution.state.release.origin]
+commit = "4da951462a1b381ef23fe156b8c2273d4745c0b2"
+url = "git+https://gitlab.com/stcarrez/ada-el.git"
+[[solution.state.release.depends-on]]
+utilada = "^2.8.0"
+[[solution.state]]
+crate = "gnat"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = ">=12"
+[solution.state.release]
+description = "GNAT is a compiler for the Ada programming language"
+maintainers = [
+"alejandro@mosteo.com",
+]
+maintainers-logins = [
+"mosteo",
+]
+name = "gnat_external"
+notes = "Detected at /usr/bin/gnat"
+provides = [
+"gnat=12.5.0",
+]
+version = "12.5.0"
+[solution.state.release.origin]
+url = "external:path /usr/bin/gnat"
+[[solution.state]]
+crate = "gnatcoll"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "~24.0.0"
+[solution.state.release]
+authors = [
+"AdaCore",
+]
+description = "GNAT Components Collection - Core packages"
+licenses = "GPL-3.0-or-later WITH GCC-exception-3.1"
+maintainers = [
+"chouteau@adacore.com",
+]
+maintainers-logins = [
+"Fabien-Chouteau",
+]
+name = "gnatcoll"
+project-files = [
+"gnatcoll.gpr",
+]
+tags = [
+"gnatcoll",
+"json",
+"email",
+"refcount",
+"projects",
+"gpr",
+"vfs",
+]
+version = "24.0.0"
+website = "https://github.com/adacore/gnatcoll-core"
+[solution.state.release.configuration]
+auto_gpr_with = true
+disabled = true
+generate_ada = true
+generate_c = true
+generate_gpr = true
+output_dir = "config"
+[solution.state.release.gpr-externals]
+GNATCOLL_ATOMICS = [
+"intrinsic",
+"mutex",
+]
+GNATCOLL_BUILD_MODE = [
+"DEBUG",
+"PROD",
+]
+GNATCOLL_OS = [
+"windows",
+"unix",
+"osx",
+]
+LIBRARY_TYPE = [
+"static",
+"relocatable",
+"static-pic",
+]
+[solution.state.release.gpr-set-externals]
+GNATCOLL_BUILD_MODE = "PROD"
+GNATCOLL_OS = "unix"
+GNATCOLL_VERSION = "24.0.0"
+[solution.state.release.origin]
+hashes = [
+"sha512:11c512d1b4adec34953bb4247c92d01a1333d6246a925317a5b3d2b30ff05f32246d6e7cfec12df243f4e58d4820e91ac506ff758e8856e527cb0674c1ee029a",
+]
+url = "https://github.com/adacore/gnatcoll-core/archive/v24.0.0/gnatcoll-core-24.0.0.zip"
+[[solution.state.release.depends-on]]
+libgpr = "~24.0.0"
+[[solution.state]]
+crate = "keystoreada"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "^1.4.0"
+[solution.state.release]
+authors = [
+"Stephane.Carrez@gmail.com",
+]
+description = "Ada Keystore"
+licenses = "Apache-2.0"
+long-description = "[![Build Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-keystore/badges/build.json)](https://porion.vacs.fr/porion/projects/view/ada-keystore/summary)\n[![Test Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-keystore/badges/tests.json)](https://porion.vacs.fr/porion/projects/view/ada-keystore/xunits)\n[![Coverage](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-keystore/badges/coverage.json)](https://porion.vacs.fr/porion/projects/view/ada-keystore/summary)\n\n# Overview\n\nAda Keystore is a tool and library to store information in secure wallets\nand protect the stored information by encrypting the content.\nIt is necessary to know one of the wallet password to access its content.\nAda Keystore can be used to safely store passwords, credentials,\nbank accounts and even documents.\n\nWallets are protected by a master key using AES-256 and the wallet\nmaster key is protected by a user password.\nThe wallet defines up to 7 slots that identify\na password key that is able to unlock the master key.  To open a wallet,\nit is necessary to unlock one of these 7 slots by providing the correct\npassword.  Wallet key slots are protected by the user's password\nand the PBKDF2-HMAC-256 algorithm, a random salt, a random counter\nand they are encrypted using AES-256.\n\nValues stored in the wallet are protected by their own encryption keys\nusing AES-256.  A wallet can contain another wallet which is then\nprotected by its own encryption keys and passwords (with 7 independent slots).\nBecause the child wallet has its own master key, it is necessary to known\nthe primary password and the child password to unlock the parent wallet\nfirst and then the child wallet.\n\n## Documents\n\n* [Ada Keystore Guide](https://ada-keystore.readthedocs.io/en/latest/) [PDF](https://github.com/stcarrez/ada-keystore/blob/master/docs/keystore-book.pdf)\n\n"
+maintainers = [
+"Stephane.Carrez@gmail.com",
+]
+maintainers-logins = [
+"stcarrez",
+]
+name = "keystoreada"
+project-files = [
+"keystoreada.gpr",
+]
+tags = [
+"security",
+"storage",
+"nosql",
+]
+version = "1.4.3"
+website = "https://gitlab.com/stcarrez/ada-keystore"
+[solution.state.release.configuration]
+auto_gpr_with = true
+disabled = true
+generate_ada = true
+generate_c = true
+generate_gpr = true
+output_dir = "config"
+[solution.state.release.gpr-externals]
+KEYSTORE_BUILD = [
+"distrib",
+"debug",
+"optimize",
+"profile",
+"coverage",
+]
+KEYSTORE_LIBRARY_TYPE = [
+"relocatable",
+"static",
+"static-pic",
+]
+[solution.state.release.origin]
+commit = "4ffbf105fd3ce2d382a4147f1f2f26b27243ef90"
+url = "git+https://gitlab.com/stcarrez/ada-keystore.git"
+[[solution.state.release.depends-on]]
+utilada = "^2.9.0"
+[[solution.state]]
+crate = "libgpr"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "~24.0.0"
+[solution.state.release]
+authors = [
+"AdaCore",
+]
+description = "GNAT Project File Library"
+licenses = "GPL-3.0-or-later WITH GCC-exception-3.1"
+maintainers = [
+"chouteau@adacore.com",
+]
+maintainers-logins = [
+"Fabien-Chouteau",
+]
+name = "libgpr"
+project-files = [
+"gpr/gpr.gpr",
+]
+version = "24.0.0"
+[solution.state.release.configuration]
+auto_gpr_with = true
+disabled = true
+generate_ada = true
+generate_c = true
+generate_gpr = true
+output_dir = "config"
+[solution.state.release.gpr-externals]
+GPR_BUILD = [
+"debug",
+"production",
+"coverage",
+"profiling",
+]
+LIBRARY_TYPE = [
+"static",
+"relocatable",
+"static-pic",
+]
+[solution.state.release.origin]
+hashes = [
+"sha512:d9c96bdafc02d93f67120203aa3bc62c0be7e9e1d453e48969c5121cb060eb51c2add00397f2d3bf50d592713b08ccd70a6049665d14ad3f2d4ed1bb1be88e02",
+]
+url = "https://github.com/adacore/gprbuild/archive/v24.0.0/gprbuild-24.0.0.zip"
+[[solution.state.release.depends-on]]
+gnat = "/=2020"
+xmlada = "~24.0.0"
+[[solution.state]]
+crate = "libpq"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "*"
+[solution.state.release]
+description = "Libraries for use with PostgreSQL"
+maintainers = [
+"Maxim Reznik <reznikmm@gmail.com>",
+]
+maintainers-logins = [
+"reznikmm",
+]
+name = "libpq"
+notes = "Provided by system package: libpq-dev"
+version = "18.6.0"
+[solution.state.release.origin]
+url = "system:libpq-dev"
+[[solution.state]]
+crate = "make"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "*"
+[solution.state.release]
+description = "Utility for directing compilation"
+maintainers = [
+"alejandro@mosteo.com",
+]
+maintainers-logins = [
+"mosteo",
+]
+name = "make"
+notes = "Provided by system package: make"
+version = "4.4.1"
+[solution.state.release.origin]
+url = "system:make"
+[[solution.state]]
+crate = "openssl"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "*"
+[solution.state.release]
+description = "The Open Source toolkit for SSL and TLS"
+licenses = "OpenSSL"
+maintainers = [
+"Anton Fediushin <imantonmeep@gmail.com>",
+]
+maintainers-logins = [
+"AntonMeep",
+]
+name = "openssl"
+notes = "Provided by system package: libssl-dev"
+tags = [
+"openssl",
+"cryptography",
+"security",
+"ssl",
+"tls",
+]
+version = "3.5.5"
+website = "https://www.openssl.org"
+[solution.state.release.origin]
+url = "system:libssl-dev"
+[[solution.state]]
+crate = "security"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "^1.5.0"
+[solution.state.release]
+authors = [
+"Stephane.Carrez@gmail.com",
+]
+description = "Security Library for HTTP client and server with OAuth2 support"
+licenses = "Apache-2.0"
+long-description = "[![Build Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-security/badges/build.json)](https://porion.vacs.fr/porion/projects/view/ada-security/summary)\n[![Test Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-security/badges/tests.json)](https://porion.vacs.fr/porion/projects/view/ada-securit/xunits)\n[![Coverage](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-security/badges/coverage.json)](https://porion.vacs.fr/porion/projects/view/ada-security/summary)\n[![Documentation Status](https://readthedocs.org/projects/ada-security/badge/?version=latest)](https://ada-security.readthedocs.io/en/latest/?badge=latest)\n\nAda Security provides a security framework which allows applications to define\nand enforce security policies. This framework allows users to authenticate by using\n[OpenID Authentication 2.0](https://openid.net/specs/openid-authentication-2_0.html)\nas well as [OAuth 2.0](https://oauth.net/2/) protocol.\nIt allows a web application to integrate easily with Yahoo!, Gitlab, Github, Facebook and\nGoogle+ authentication systems.\nThe Ada05 library includes:\n\n* An OpenID client authentication,\n* An OAuth 2.0 client authentication,\n* An OpenID Connect authentication framework,\n* An OAuth 2.0 server authentication framework,\n* A policy based security framework to protect the resources\n\nThe Ada Security library is used by the\n[Ada Web Application](https://gitlab.com/stcarrez/ada-awa)\nto provide authentication and access control to users within the web applications.\n\n## Documentation\n\n* [Ada Security Programmer's Guide](https://ada-security.readthedocs.io/en/latest/)\n\n"
+maintainers = [
+"Stephane.Carrez@gmail.com",
+]
+maintainers-logins = [
+"stcarrez",
+]
+name = "security"
+project-files = [
+"security.gpr",
+]
+tags = [
+"security",
+"oauth2",
+"authentication",
+"permissions",
+"jwt",
+]
+version = "1.6.0"
+website = "https://gitlab.com/stcarrez/ada-security"
+[solution.state.release.configuration]
+auto_gpr_with = true
+disabled = true
+generate_ada = true
+generate_c = true
+generate_gpr = true
+output_dir = "config"
+[solution.state.release.gpr-externals]
+SECURITY_BUILD = [
+"distrib",
+"debug",
+"optimize",
+"profile",
+"coverage",
+]
+SECURITY_LIBRARY_TYPE = [
+"relocatable",
+"static",
+"static-pic",
+]
+[solution.state.release.origin]
+commit = "9ca2987053dd91f354837deb4ec69fee5f799267"
+url = "git+https://github.com/stcarrez/ada-security.git"
+[[solution.state.release.depends-on]]
+utilada = "^2.9.0"
+utilada_xml = "^2.9.0"
+[[solution.state]]
+crate = "serverfaces"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "^1.6.0"
+[solution.state.release]
+authors = [
+"Stephane.Carrez@gmail.com",
+]
+description = "Web Server Faces JSR 252, JSR 314 and JSR 344"
+licenses = "Apache-2.0"
+long-description = "[![Build Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-asf/badges/build.json)](https://porion.vacs.fr/porion/projects/view/ada-asf/summary)\n[![Test Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-asf/badges/tests.json)](https://porion.vacs.fr/porion/projects/view/ada-asf/xunits)\n[![Coverage](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-asf/badges/coverage.json)](https://porion.vacs.fr/porion/projects/view/ada-asf/summary)\n[![Documentation Status](https://readthedocs.org/projects/ada-asf/badge/?version=latest)](https://ada-asf.readthedocs.io/en/latest/?badge=latest)\n\nAda Servlet allows to create web applications using the same pattern\nas the Java Servlet (See JSR 154, JSR 315). \n\nThe Ada Servlet library is used by the [Ada Server Faces](https://github.com/stcarrez/ada-asf)\nframework and [Ada Web Application](https://github.com/stcarrez/ada-awa)\nto provide server web requests.\n\n# Documentation\n\n* [Ada Server Faces Programmer's Guide](https://ada-asf.readthedocs.io/en/latest/) [PDF](https://gitlab.com/stcarrez/ada-asf/blob/master/docs/asf-book.pdf)\n\n"
+maintainers = [
+"Stephane.Carrez@gmail.com",
+]
+maintainers-logins = [
+"stcarrez",
+]
+name = "serverfaces"
+project-files = [
+"asf.gpr",
+]
+tags = [
+"web",
+"servlet",
+"http",
+"json",
+]
+version = "1.6.1"
+website = "https://gitlab.com/stcarrez/ada-asf"
+[solution.state.release.configuration]
+auto_gpr_with = true
+disabled = true
+generate_ada = true
+generate_c = true
+generate_gpr = true
+output_dir = "config"
+[solution.state.release.environment]
+[solution.state.release.environment.DYNAMO_BUNDLE_PATH]
+prepend = "${CRATE_ROOT}/bundles"
+[solution.state.release.gpr-externals]
+ASF_BUILD = [
+"distrib",
+"debug",
+"optimize",
+"profile",
+"coverage",
+]
+ASF_LIBRARY_TYPE = [
+"relocatable",
+"static",
+"static-pic",
+]
+[solution.state.release.origin]
+commit = "272ec8846cc89eb69256fe7b148b7036634310d0"
+url = "git+https://gitlab.com/stcarrez/ada-asf.git"
+[[solution.state.release.depends-on]]
+security = "^1.5.0"
+servletada = "^1.7.0"
+utilada = "^2.6.0"
+[[solution.state]]
+crate = "servletada"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "^1.7.0"
+[solution.state.release]
+authors = [
+"Stephane.Carrez@gmail.com",
+]
+description = "Web Servlet Library following JSR 154, JSR 315 (Core)"
+licenses = "Apache-2.0"
+long-description = "[![Build Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-servlet/badges/build.json)](https://porion.vacs.fr/porion/projects/view/ada-servlet/summary)\n[![Test Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-servlet/badges/tests.json)](https://porion.vacs.fr/porion/projects/view/ada-servlet/xunits)\n[![Coverage](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-servlet/badges/coverage.json)](https://porion.vacs.fr/porion/projects/view/ada-servlet/summary)\n\nAda Servlet allows to create web applications using the same pattern\nas the Java Servlet (See JSR 154, JSR 315). \n\nThe Ada Servlet library is used by the [Ada Server Faces](https://gitlab.com/stcarrez/ada-asf)\nframework and [Ada Web Application](https://gitlab.com/stcarrez/ada-awa)\nto provide server web requests.\n\n"
+maintainers = [
+"Stephane.Carrez@gmail.com",
+]
+maintainers-logins = [
+"stcarrez",
+]
+name = "servletada"
+project-files = [
+"servletada.gpr",
+]
+tags = [
+"web",
+"servlet",
+"http",
+"json",
+"rest",
+]
+version = "1.8.2"
+website = "https://gitlab.com/stcarrez/ada-servlet"
+[solution.state.release.configuration]
+auto_gpr_with = true
+disabled = true
+generate_ada = true
+generate_c = true
+generate_gpr = true
+output_dir = "config"
+[solution.state.release.gpr-externals]
+SERVLET_BUILD = [
+"distrib",
+"debug",
+"optimize",
+"profile",
+"coverage",
+]
+SERVLET_LIBRARY_TYPE = [
+"relocatable",
+"static",
+"static-pic",
+]
+[solution.state.release.origin]
+commit = "3fc8968978829aec28af720fd6e14d9e1973fd2c"
+url = "git+https://github.com/stcarrez/ada-servlet.git"
+[[solution.state.release.depends-on]]
+elada = "^1.8.5"
+security = "^1.6.0"
+utilada = "^2.9.0"
+[[solution.state]]
+crate = "utilada"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "^2.6.0"
+[solution.state.release]
+authors = [
+"Stephane.Carrez@gmail.com",
+]
+description = "Utility Library with streams, processes, logs, serialization, encoders"
+licenses = "Apache-2.0"
+long-description = "[![Build Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-util/badges/build.json)](https://porion.vacs.fr/porion/projects/view/ada-util/summary)\n[![Test Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-util/badges/tests.json)](https://porion.vacs.fr/porion/projects/view/ada-util/xunits)\n[![Coverage](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-util/badges/coverage.json)](https://porion.vacs.fr/porion/projects/view/ada-util/summary)\n[![Documentation Status](https://readthedocs.org/projects/ada-util/badge/?version=latest)](https://ada-util.readthedocs.io/en/latest/?badge=latest)\n\nThis Ada library contains various utility packages for building\nAda applications.  This includes:\n\n* A logging framework close to Java log4j framework,\n* Support for INI and property files,\n* A serialization/deserialization framework for XML, JSON, CSV, Forms\n* Ada beans framework,\n* Encoding/decoding framework (Base16, Base32, Base64, SHA, HMAC-SHA, AES-256),\n* A composing stream framework (raw, files, buffers, pipes, sockets, encryption, decryption, LZMA compression, LZMA decompression),\n* Several concurrency tools (reference counters, counters, pools, fifos, arrays),\n* Process creation and pipes,\n* Support for loading shared libraries (on Windows or Unix),\n* HTTP client library on top of CURL or AWS.\n\n# Documentation\n\n* [Ada Utility Library Programmer's Guide](https://ada-util.readthedocs.io/en/latest/) [PDF](https://github.com/stcarrez/ada-util/blob/master/docs/utilada-book.pdf)\n* [IO stream composition and serialization with Ada Utility Library](https://blog.vacs.fr/vacs/blogs/post.html?post=2022/03/05/IO-stream-composition-and-serialization-with-Ada-Utility-Library)\n* [Easy reading and writing files with Ada Utility Library](https://blog.vacs.fr/vacs/blogs/post.html?post=2020/08/09/Easy-reading-and-writing-files-with-Ada-Utility-Library)\n* [Process creation in Java and Ada](https://blog.vacs.fr/vacs/blogs/post.html?post=2012/03/16/Process-creation-in-Java-and-Ada)\n\n"
+maintainers = [
+"Stephane.Carrez@gmail.com",
+]
+maintainers-logins = [
+"stcarrez",
+]
+name = "utilada"
+project-files = [
+"utilada_conf.gpr",
+"utilada_core.gpr",
+"utilada_base.gpr",
+"utilada_sys.gpr",
+]
+tags = [
+"logging",
+"processes",
+"streams",
+"json",
+"beans",
+"encoders",
+"decoders",
+]
+version = "2.9.0"
+website = "https://gitlab.com/stcarrez/ada-util"
+[solution.state.release.configuration]
+auto_gpr_with = true
+disabled = true
+generate_ada = true
+generate_c = true
+generate_gpr = true
+output_dir = "config"
+[solution.state.release.environment]
+[solution.state.release.environment.DYNAMO_BUNDLE_PATH]
+prepend = "${CRATE_ROOT}/bundles"
+[solution.state.release.gpr-externals]
+UTIL_BUILD = [
+"distrib",
+"debug",
+"optimize",
+"profile",
+"coverage",
+]
+UTIL_HAS_TIME_64 = [
+"yes",
+"no",
+]
+UTIL_LIBRARY_TYPE = [
+"relocatable",
+"static",
+"static-pic",
+]
+UTIL_OS = [
+"win32",
+"win64",
+"linux32",
+"linux64",
+"macos64",
+"netbsd32",
+"netbsd64",
+"freebsd32",
+"freebsd64",
+"openbsd32",
+"openbsd64",
+]
+[solution.state.release.gpr-set-externals]
+UTIL_OS = "linux64"
+[solution.state.release.origin]
+commit = "bd635f55729b99ca1d2633fb487fe17f935e7d6b"
+url = "git+https://gitlab.com/stcarrez/ada-util.git"
+[[solution.state]]
+crate = "utilada_xml"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "^2.6.0"
+[solution.state.release]
+authors = [
+"Stephane.Carrez@gmail.com",
+]
+description = "Utility Library serialization with XML/Ada"
+licenses = "Apache-2.0"
+long-description = "[![Build Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-util/badges/build.json)](https://porion.vacs.fr/porion/projects/view/ada-util/summary)\n[![Test Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-util/badges/tests.json)](https://porion.vacs.fr/porion/projects/view/ada-util/xunits)\n[![Coverage](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-util/badges/coverage.json)](https://porion.vacs.fr/porion/projects/view/ada-util/summary)\n[![Documentation Status](https://readthedocs.org/projects/ada-util/badge/?version=latest)](https://ada-util.readthedocs.io/en/latest/?badge=latest)\n\nThis library provides a serialization framework on top of XML/Ada for Ada Utility Library.\n\n# Documentation\n\n* [Ada Utility Library Programmer's Guide](https://ada-util.readthedocs.io/en/latest/) [PDF](https://github.com/stcarrez/ada-util/blob/master/docs/utilada-book.pdf)\n\n"
+maintainers = [
+"Stephane.Carrez@gmail.com",
+]
+maintainers-logins = [
+"stcarrez",
+]
+name = "utilada_xml"
+project-files = [
+"utilada_xml.gpr",
+]
+tags = [
+"xml",
+"serialization",
+]
+version = "2.9.0"
+website = "https://gitlab.com/stcarrez/ada-util"
+[solution.state.release.configuration]
+auto_gpr_with = true
+disabled = true
+generate_ada = true
+generate_c = true
+generate_gpr = true
+output_dir = "config"
+[solution.state.release.gpr-externals]
+UTIL_BUILD = [
+"distrib",
+"debug",
+"optimize",
+"profile",
+"coverage",
+]
+UTIL_LIBRARY_TYPE = [
+"relocatable",
+"static",
+"static-pic",
+]
+[solution.state.release.origin]
+commit = "bd635f55729b99ca1d2633fb487fe17f935e7d6b"
+subdir = "./xml/"
+url = "git+https://gitlab.com/stcarrez/ada-util.git"
+[[solution.state.release.depends-on]]
+utilada = "^2.9.0"
+xmlada = "^24.0|^25.0"
+[[solution.state]]
+crate = "wikiada"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "^1.4.1"
+[solution.state.release]
+authors = [
+"Stephane.Carrez@gmail.com",
+]
+description = "Parser and renderer for Markdown and other wiki syntaxes"
+licenses = "Apache-2.0"
+long-description = "[![Build Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-wiki/badges/build.json)](https://porion.vacs.fr/porion/projects/view/ada-wiki/summary)\n[![Test Status](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-wiki/badges/tests.json)](https://porion.vacs.fr/porion/projects/view/ada-wiki/xunits)\n[![Coverage](https://img.shields.io/endpoint?url=https://porion.vacs.fr/porion/api/v1/projects/ada-wiki/badges/coverage.json)](https://porion.vacs.fr/porion/projects/view/ada-wiki/summary)\n\nAda Wiki is a small library that provides a parser and renderer for Markdown and several\nother Wiki syntaxes.  The library allows to:\n\n* Parse a Markdown text but other Wiki such as Mediawiki, Creole, PhpBB, Dotclear and Google Code,\n* Parse HTML content in embedded wiki text,\n* Filter out the wiki, HTML or text through customizable filters,\n* Render the wiki text in HTML, text or another wiki format\n\nThe Ada Wiki library is used by [Ada Web Application](https://gitlab.com/stcarrez/ada-awa)\nfor the implementation of the blog and wiki online plugins and by [mdshow](https://gitlab.com/stcarrez/mdshow) a terminal based\nMarkdown viewer.\n\n"
+maintainers = [
+"Stephane.Carrez@gmail.com",
+]
+maintainers-logins = [
+"stcarrez",
+]
+name = "wikiada"
+project-files = [
+"wikiada.gpr",
+]
+tags = [
+"wiki-engine",
+"markdown",
+"mediawiki",
+"dotclear",
+"html",
+"parser",
+"renderer",
+]
+version = "1.5.0"
+website = "https://gitlab.com/stcarrez/ada-wiki"
+[solution.state.release.configuration]
+auto_gpr_with = true
+disabled = true
+generate_ada = true
+generate_c = true
+generate_gpr = true
+output_dir = "config"
+[solution.state.release.gpr-externals]
+WIKI_BUILD = [
+"distrib",
+"debug",
+"optimize",
+"profile",
+"coverage",
+]
+WIKI_LIBRARY_TYPE = [
+"relocatable",
+"static",
+"static-pic",
+]
+[solution.state.release.origin]
+commit = "3e5dac64f570d60d8e8f9b078a1efabead129244"
+url = "git+https://gitlab.com/stcarrez/ada-wiki.git"
+[[solution.state.release.depends-on]]
+utilada = "^2.8.0"
+[[solution.state]]
+crate = "xmlada"
+fulfilment = "solved"
+pinned = false
+transitivity = "indirect"
+versions = "~24.0.0"
+[solution.state.release]
+authors = [
+"AdaCore",
+]
+description = "The XML/Ada toolkit"
+licenses = "GPL-3.0-or-later WITH GCC-exception-3.1"
+maintainers = [
+"chouteau@adacore.com",
+]
+maintainers-logins = [
+"Fabien-Chouteau",
+]
+name = "xmlada"
+project-files = [
+"distrib/xmlada.gpr",
+"dom/xmlada_dom.gpr",
+"sax/xmlada_sax.gpr",
+"input_sources/xmlada_input.gpr",
+"schema/xmlada_schema.gpr",
+"unicode/xmlada_unicode.gpr",
+]
+version = "24.0.0"
+website = "https://github.com/AdaCore/xmlada"
+[solution.state.release.configuration]
+auto_gpr_with = true
+disabled = true
+generate_ada = true
+generate_c = true
+generate_gpr = true
+output_dir = "config"
+[solution.state.release.gpr-externals]
+LIBRARY_TYPE = [
+"static",
+"relocatable",
+"static-pic",
+]
+XMLADA_BUILD_MODE = [
+"distrib",
+"Debug",
+"Production",
+"profile",
+"coverage",
+"nochecks",
+]
+[solution.state.release.origin]
+hashes = [
+"sha512:ae5a015be13306081cedd9b5f3c8935571bcbc9a8f332c06e175dcce22579d96ba09bb1589aa067a35dd5df64a293af80cdb57e7456b610af15a9c08fe290dd9",
+]
+url = "https://github.com/adacore/xmlada/archive/v24.0.0/xmlada-24.0.0.zip"
+[[solution.state.release.actions]]
+command = [
+"sh",
+"configure",
+]
+directory = "."
+type = "post-fetch"
+[[solution.state.release.depends-on]]
+gnat = ">=11"
+

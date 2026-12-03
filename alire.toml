@@ -3,3 +3,7 @@ description = "Ada 기반 레이더 항적 처리 연습"
 version = "0.1.0-dev"
 executables = ["ada_practice"]
 project-files = ["ada_practice.gpr"]
+
+[[depends-on]]
+awa = "^2.5.0"
+ado_postgresql = "^2.5.0"
