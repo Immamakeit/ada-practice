@@ -18,6 +18,9 @@ package body Radar.Web.Applications is
         (Name => "accounts", Server => App.Self.Account_Admin'Access);
       App.Add_Servlet
         (Name => "preferences", Server => App.Self.Preferences'Access);
+      App.Add_Servlet
+        (Name => "collection-settings",
+         Server => App.Self.Collection_Settings'Access);
    end Initialize_Servlets;
 
    overriding

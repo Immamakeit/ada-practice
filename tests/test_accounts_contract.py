@@ -175,5 +175,38 @@ class AccountsIntegrationContractTests(unittest.TestCase):
         self.assertIn("csrf", settings.lower())
 
 
+    def test_collection_settings_are_persisted_and_restricted_to_admins(self):
+        migration = (
+            PROJECT_ROOT
+            / "db/migrate/radar_practice/3/001-postgresql-opensky-collection-settings.sql"
+        ).read_text(encoding="utf-8")
+        servlet = (PROJECT_ROOT / "src/radar-collection-servlets.adb").read_text(
+            encoding="utf-8"
+        )
+        script = (PROJECT_ROOT / "scripts/local/ada-dev").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("radar_collection_config", migration)
+        self.assertIn("min_latitude", migration)
+        self.assertIn("max_longitude", migration)
+        self.assertIn("poll_seconds", migration)
+        self.assertIn("Is_Admin", servlet)
+        self.assertIn("radar_collection_config", servlet)
+        self.assertIn("/collection-settings", script)
+
+    def test_collection_settings_reject_invalid_coordinates_and_intervals(self):
+        servlet = (PROJECT_ROOT / "src/radar-collection-servlets.adb").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("-90.0", servlet)
+        self.assertIn("90.0", servlet)
+        self.assertIn("-180.0", servlet)
+        self.assertIn("180.0", servlet)
+        self.assertIn("Poll_Seconds < 10", servlet)
+        self.assertIn("Poll_Seconds > 3_600", servlet)
+
+
 if __name__ == "__main__":
     unittest.main()
