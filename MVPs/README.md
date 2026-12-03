@@ -13,7 +13,7 @@
 | 003 | 실시간 항적 지도 탐색 | [지도·항적](003_live_tracking_map/README.md) | 구현 진행 · 관리자 수집 설정, 검증·저장, 최신 위치 JSON API 구현 |
 | 004 | 가상 교신 시뮬레이션 | [가상 교신](004_virtual_radio_simulation/README.md) | 구현 전 · 핵심 기능 |
 | 005 | 공용 항적 재생 | [항적 재생](005_track_replay/README.md) | 구현 진행 · Ada 항적 기간 조회, 재생 JSON API, 재생 제어기 구현 |
-| 006 | 공용 항적 보관 한도 | [보관 한도](006_storage_retention/README.md) | 구현 진행 · 관리자 공용 기간·용량 설정 구현 |
+| 006 | 공용 항적 보관 한도 | [보관 한도](006_storage_retention/README.md) | 구현 완료 · 사용자 직접 확인 대기 |
 
 ## 체크박스 사용법
 
