@@ -102,6 +102,30 @@ class TrackStorageContractTests(unittest.TestCase):
         self.assertIn("latitude BETWEEN ? AND ?", store_body)
         self.assertIn("longitude BETWEEN ? AND ?", store_body)
 
+    def test_replay_data_api_is_registered_and_uses_stored_time_range_search(self):
+        applications = (PROJECT_ROOT / "src/radar-web-applications.adb").read_text(
+            encoding="utf-8"
+        )
+        applications_spec = (PROJECT_ROOT / "src/radar-web-applications.ads").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('Name => "replay"', applications)
+        self.assertIn("Radar.Replay.Servlets", applications_spec)
+
+        servlet_spec = PROJECT_ROOT / "src/radar-replay-servlets.ads"
+        servlet_body = PROJECT_ROOT / "src/radar-replay-servlets.adb"
+        self.assertTrue(servlet_spec.exists())
+        self.assertTrue(servlet_body.exists())
+        body = servlet_body.read_text(encoding="utf-8")
+        self.assertIn("Request.Get_Parameter (\"icao24\")", body)
+        self.assertIn("Request.Get_Parameter (\"from\")", body)
+        self.assertIn("Request.Get_Parameter (\"until\")", body)
+        self.assertIn("Radar.Observations.Store.Search", body)
+        script = (PROJECT_ROOT / "scripts/local/ada-dev").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('<url-pattern>/replay</url-pattern>', script)
+
 
 if __name__ == "__main__":
     unittest.main()

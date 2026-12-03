@@ -24,6 +24,9 @@ package body Radar.Web.Applications is
       App.Add_Servlet
         (Name => "observations",
          Server => App.Self.Observations'Access);
+      App.Add_Servlet
+        (Name => "replay",
+         Server => App.Self.Replay_Data'Access);
    end Initialize_Servlets;
 
    overriding
