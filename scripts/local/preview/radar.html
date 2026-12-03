@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07111c">
+  <title>레이더 관제 · Ada 연습</title>
+  <link rel="stylesheet" href="/radar.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="rail" aria-label="주 메뉴">
+      <a class="brand-mark" href="/radar" aria-label="레이더 관제 홈"><span>R</span></a>
+      <button class="rail-button active" aria-label="레이더 화면" title="레이더 화면"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5v8.5l6 6M5.8 18.2l6.2-6.2"/></svg></button>
+      <button class="rail-button" aria-label="항적 재생" title="항적 재생"><svg viewBox="0 0 24 24"><path d="M4 5v5h5M5 10a8 8 0 1 1-1 5M10 9l5 3-5 3z"/></svg></button>
+      <button class="rail-button" aria-label="가상 교신" title="가상 교신"><svg viewBox="0 0 24 24"><path d="M5 5h14v11H9l-4 3zM8 9h8M8 12h5"/></svg></button>
+      <div class="rail-spacer"></div>
+      <button class="rail-button" aria-label="설정" title="설정"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.8-1.8 3.1-2.1-.5a8 8 0 0 1-1.6.9l-.7 2h-3.6l-.7-2a8 8 0 0 1-1.6-.9l-2.1.5-1.8-3.1 1.1-1.8a8 8 0 0 1 0-1.9l-1.1-1.8 1.8-3.1 2.1.5a8 8 0 0 1 1.6-.9l.7-2h3.6l.7 2a8 8 0 0 1 1.6.9l2.1-.5 1.8 3.1-1.1 1.8a8 8 0 0 1-.1 1.9Z" transform="translate(0 -1) scale(.88) translate(1.6 2.2)"/></svg></button>
+      <div class="avatar" title="로컬 시안">관</div>
+    </aside>
+
+    <main class="workspace">
+      <header class="topbar">
+        <div class="title-block">
+          <div class="eyebrow">ADA RADAR SYSTEM <span class="demo-tag">시안 데이터</span></div>
+          <h1>항공 감시 <span>·</span> 한국 FIR</h1>
+        </div>
+        <div class="top-status">
+          <span class="status-pill"><i></i> 로컬 시뮬레이션</span>
+          <span class="top-divider"></span>
+          <div class="clock-block"><span class="eyebrow">관측 시각</span><strong id="header-time">14:32:18 <small>KST</small></strong></div>
+          <button class="icon-button" aria-label="알림"><svg viewBox="0 0 24 24"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg><b class="notification-dot"></b></button>
+        </div>
+      </header>
+
+      <section class="summary-row" aria-label="현재 항공 정보">
+        <article class="summary-card"><span class="summary-icon cyan">⌁</span><div><span class="eyebrow">표시 중 항공기</span><strong id="aircraft-count">06 <small>대</small></strong></div><span class="summary-foot">검색 범위 내</span></article>
+        <article class="summary-card"><span class="summary-icon green">↗</span><div><span class="eyebrow">순항 중</span><strong id="airborne-count">05 <small>대</small></strong></div><span class="summary-foot">지상 이동 제외</span></article>
+        <article class="summary-card"><span class="summary-icon amber">◷</span><div><span class="eyebrow">마지막 갱신</span><strong>방금 전</strong></div><span class="summary-foot">시안 데이터 기준</span></article>
+        <article class="region-card"><div><span class="eyebrow">수집 공역</span><strong>대한민국 주변</strong></div><button class="subtle-button" type="button">범위 보기 <span>↗</span></button></article>
+      </section>
+
+      <section class="main-grid">
+        <section class="map-panel panel" aria-label="항공 감시 지도">
+          <div class="panel-heading map-heading">
+            <div><span class="eyebrow">SURVEILLANCE MAP</span><h2>실시간 항적 지도</h2></div>
+            <div class="map-heading-actions"><span class="map-age"><i></i> 시안</span><button class="icon-button small" aria-label="지도 전체 화면"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5m13-5v5h-5"/></svg></button></div>
+          </div>
+          <div class="map-toolbar">
+            <label class="search-box"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="aircraft-search" type="search" placeholder="편명 또는 호출 부호 검색" autocomplete="off"><kbd>/</kbd></label>
+            <div class="filter-group" role="group" aria-label="항공기 필터">
+              <button class="filter-button selected" data-filter="all" type="button">전체 <span>6</span></button>
+              <button class="filter-button" data-filter="airborne" type="button">비행 중</button>
+              <button class="filter-button" data-filter="ground" type="button">지상</button>
+            </div>
+          </div>
+          <div class="map-canvas">
+            <svg id="radar-map" viewBox="0 0 1000 590" role="img" aria-label="한국 주변 항공기 시안 위치 지도" preserveAspectRatio="xMidYMid slice">
+              <defs>
+                <pattern id="grid" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#83a6b3" stroke-opacity=".09" stroke-width="1"/></pattern>
+                <linearGradient id="water" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102b3a"/><stop offset="1" stop-color="#102532"/></linearGradient>
+                <linearGradient id="land" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#243a3c"/><stop offset="1" stop-color="#1d3236"/></linearGradient>
+                <filter id="glow"><feGaussianBlur stdDeviation="4" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+              </defs>
+              <rect width="1000" height="590" fill="url(#water)"/><rect width="1000" height="590" fill="url(#grid)"/>
+              <g class="map-graticule"><path d="M0 140H1000M0 290H1000M0 440H1000M200 0V590M400 0V590M600 0V590M800 0V590"/><text x="15" y="132">38°N</text><text x="15" y="282">36°N</text><text x="15" y="432">34°N</text><text x="206" y="574">126°E</text><text x="406" y="574">128°E</text><text x="606" y="574">130°E</text><text x="806" y="574">132°E</text></g>
+              <path class="landmass" d="M0 0H316l-14 32-30 20-24 42-30 24-24 45-26 19-12 35-24 17-9 43-24 19-9 49-34 20-10 54-29 17-8 53-32 29V0Z"/>
+              <path class="landmass" d="M1000 0H765l18 41 35 24 28 34 42 12 17 35 49 17 12 44 36 17-2 65-27 20-19 47-41 17-9 48-40 20-5 57-44 39h185Z"/>
+              <path class="landmass peninsula" d="M440 0l45 17 14 31 32 19 6 41 28 31-10 34 20 31-6 35 26 30-15 38 12 31-20 24 5 39-27 35-22 29-14 44-28 23-27-14-7-30-29-27-6-35-30-26 8-32-19-30 11-31-17-29 14-30-8-31 18-27-10-31 20-29-2-32 22-21 1-39 16-23-11-33 13-31Z"/>
+              <path class="landmass island" d="M530 474q34-16 68 4l-6 28q-35 15-68-1Z"/><path class="landmass island" d="M586 518q15-5 25 4l-5 8-18-2Z"/>
+              <path class="coast-detail" d="M458 30q-12 44 13 77t-8 65q-13 35 17 60t-2 61q-18 30 7 56t-8 60q-15 30 0 56M477 24q-10 48 16 76t-6 68q-12 29 13 55t-1 60q-12 29 10 52t-3 58"/>
+              <g class="map-labels"><text x="466" y="87">서울</text><text x="350" y="258">인천</text><text x="627" y="393">부산</text><text x="468" y="478">제주</text><text x="802" y="298">일본</text><text x="174" y="325">황해</text><text x="763" y="121">동해</text><text x="448" y="205">대한민국</text></g>
+              <g class="range-ring"><circle cx="510" cy="290" r="150"/><circle cx="510" cy="290" r="265"/></g>
+              <g id="flight-paths"></g><g id="aircraft-layer"></g>
+              <g class="map-scale"><path d="M44 525h76m-76-5v10m76-10v10"/><text x="44" y="545">100 NM</text></g>
+            </svg>
+            <div class="map-legend"><span><i class="legend-dot selected-dot"></i> 선택 항공기</span><span><i class="legend-dot"></i> 비행 중</span><span><i class="legend-dot ground-dot"></i> 지상</span></div>
+            <div class="map-zoom"><button id="zoom-in" type="button" aria-label="확대">+</button><button id="zoom-out" type="button" aria-label="축소">−</button></div>
+            <div class="map-coordinates">36°18′ N&nbsp; 127°48′ E <span>·</span> 축척 1:2,500,000</div>
+          </div>
+          <div class="map-footer"><span><b class="signal-dot"></b> 지도 시안 · 실제 항공기 위치가 아닙니다</span><span>범위 124°E–132°E&nbsp; / &nbsp;32°N–40°N</span></div>
+        </section>
+
+        <aside class="details-panel panel" aria-label="선택 항공기 정보">
+          <div class="panel-heading detail-heading"><div><span class="eyebrow">AIRCRAFT DETAILS</span><h2>항공기 정보</h2></div><button class="more-button" aria-label="추가 메뉴" type="button">···</button></div>
+          <div id="detail-content"></div>
+        </aside>
+      </section>
+
+      <section class="replay-panel panel" aria-label="항적 재생 조작">
+        <div class="replay-title"><span class="replay-icon">◴</span><div><span class="eyebrow">TRACK PLAYBACK</span><strong>항적 재생</strong></div></div>
+        <button id="play-toggle" class="play-button" type="button" aria-label="재생"><svg viewBox="0 0 24 24"><path d="m8 5 12 7-12 7z"/></svg></button>
+        <button id="step-back" class="step-button" type="button" aria-label="10초 뒤로">−10</button>
+        <div class="timeline-wrap"><div class="timeline-labels"><span id="timeline-current">14:32:18</span><span>오늘 · 2026.12.03</span><span>14:42:18</span></div><input id="timeline" type="range" min="0" max="600" value="258" aria-label="재생 시각"><div class="timeline-ticks"><span>14:32</span><span>14:34</span><span>14:36</span><span>14:38</span><span>14:40</span><span>14:42</span></div></div>
+        <button id="step-forward" class="step-button" type="button" aria-label="10초 앞으로">+10</button>
+        <label class="speed-select">속도 <select id="playback-speed" aria-label="재생 속도"><option value="1">1×</option><option value="2">2×</option><option value="4">4×</option></select></label>
+      </section>
+      <footer class="footer-line"><span>Ada 레이더 학습 프로젝트 <span class="footer-sep">/</span> 대시보드 시안</span><span>실제 데이터 연동 전 · 표시된 항공기와 항적은 샘플입니다</span></footer>
+    </main>
+  </div>
+  <script src="/radar.js" defer></script>
+</body>
+</html>

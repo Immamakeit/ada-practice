@@ -1,7 +1,14 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+import mimetypes
 
-PAGE = Path(__file__).with_name("index.html")
+PREVIEW_DIR = Path(__file__).resolve().parent
+PAGE = PREVIEW_DIR / "index.html"
+RADAR_PAGE = PREVIEW_DIR / "radar.html"
+RADAR_ASSETS = {
+    "/radar.css": PREVIEW_DIR / "radar.css",
+    "/radar.js": PREVIEW_DIR / "radar.js",
+}
 OUTPUT = Path("/build/preview.log")
 
 
@@ -9,8 +16,19 @@ class PreviewHandler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             content_type, data = "text/html", PAGE.read_bytes()
+        elif self.path in ("/radar", "/radar/"):
+            content_type, data = "text/html", RADAR_PAGE.read_bytes()
+        elif self.path in RADAR_ASSETS:
+            asset = RADAR_ASSETS[self.path]
+            content_type, data = mimetypes.guess_type(asset.name)[0] or "application/octet-stream", asset.read_bytes()
         elif self.path == "/version":
-            content_type, data = "text/plain", str(PAGE.stat().st_mtime_ns).encode("ascii")
+            assets = [PAGE, RADAR_PAGE, *RADAR_ASSETS.values()]
+            version = ",".join(
+                f"{asset.stat().st_mtime_ns}:{asset.stat().st_size}"
+                for asset in assets
+                if asset.exists()
+            )
+            content_type, data = "text/plain", version.encode("ascii")
         elif self.path == "/healthz":
             content_type, data = "text/plain", b"OK"
         elif self.path == "/output":

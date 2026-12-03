@@ -46,6 +46,31 @@ class PreviewRefreshTests(unittest.TestCase):
                 server.server_close()
                 worker.join(timeout=2)
 
+    def test_radar_console_route_and_assets_are_served(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), preview_server.PreviewHandler)
+        worker = threading.Thread(target=server.serve_forever, daemon=True)
+        worker.start()
+        address = f"http://127.0.0.1:{server.server_port}"
+        try:
+            with urllib.request.urlopen(f"{address}/radar") as response:
+                page = response.read().decode("utf-8")
+            with urllib.request.urlopen(f"{address}/radar.css") as response:
+                style = response.read().decode("utf-8")
+            with urllib.request.urlopen(f"{address}/radar.js") as response:
+                script = response.read().decode("utf-8")
+
+            self.assertIn("레이더 관제", page)
+            self.assertIn("/radar.css", page)
+            self.assertIn("/radar.js", page)
+            self.assertIn("시안 데이터", page)
+            self.assertIn("prefers-reduced-motion", style)
+            self.assertIn("addEventListener", script)
+            self.assertIn("항공기 선택", script)
+        finally:
+            server.shutdown()
+            server.server_close()
+            worker.join(timeout=2)
+
     def test_browser_polls_page_version_and_reloads_on_change(self):
         page = (PREVIEW_DIR / "index.html").read_text(encoding="utf-8")
         self.assertIn("fetch('/version'", page)
