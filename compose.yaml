@@ -1,6 +1,21 @@
 name: ada-practice
 
 services:
+  db:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: ada_practice
+      POSTGRES_USER: ada_practice
+      # 로컬 Compose 네트워크 전용 설정이다. 호스트 포트를 열거나 배포 환경에 재사용하지 않는다.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
   ada:
     build: ./scripts/local
     image: ada-practice-dev
@@ -41,3 +56,5 @@ services:
 volumes:
   build:
     name: ada-practice-build
+  postgres_data:
+    name: ada-practice-postgres-data
