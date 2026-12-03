@@ -6,25 +6,45 @@ dev_labels=('시작' '중지' '재시작' '로그' '예제 실행' '컴파일' '
 dev_results=('시작됨' '중지됨' '재시작됨' '' '예제 실행 완료' '컴파일 완료' '이미지 빌드 완료' '초기화 완료')
 
 dev_status() {
-  local containers name state health ada=absent preview=absent
-  if ! containers="$(compose ps --all --format '{{.Name}} {{.State}} {{.Health}}' ada preview 2>&1)"; then
+  local containers service state health ada=absent preview=absent db=absent
+  local ada_health='' preview_health='' db_health='' summary
+  if ! containers="$(compose ps --all --format '{{.Service}} {{.State}} {{.Health}}' 2>&1)"; then
     printf 'unavailable\n%s\n' "$containers"
     return
   fi
 
-  while read -r name state health; do
-    case "$name" in
-      ada-practice-ada-1) ada="$state" ;;
-      ada-practice-preview-1) preview="${health:-$state}" ;;
+  while read -r service state health; do
+    case "$service" in
+      ada) ada="${state:-absent}"; ada_health="$health" ;;
+      preview) preview="${state:-absent}"; preview_health="$health" ;;
+      db) db="${state:-absent}"; db_health="$health" ;;
     esac
   done <<< "$containers"
 
-  case "$ada:$preview" in
-    running:healthy) printf 'running\n' ;;
-    running:starting) printf 'starting\n' ;;
-    running:*|*:healthy|*:starting) printf 'partial\n' ;;
-    *) printf '%s\n' "$ada" ;;
-  esac
+  dev_service_state() {
+    local service_state="$1" service_health="$2"
+    case "$service_state:$service_health" in
+      running:unhealthy) printf '점검 필요' ;;
+      running:starting) printf '시작 중' ;;
+      running:*) printf '가동 중' ;;
+      created:*) printf '시작 대기' ;;
+      restarting:*) printf '재시작 중' ;;
+      paused:*) printf '일시 정지' ;;
+      exited:*|dead:*|absent:*) printf '중지됨' ;;
+      *) printf '%s' "$service_state" ;;
+    esac
+  }
+
+  summary="Ada  $(dev_service_state "$ada" "$ada_health") · 웹  $(dev_service_state "$preview" "$preview_health") · DB  $(dev_service_state "$db" "$db_health")"
+  if [[ $ada == running && $preview == running && $db == running && $preview_health != starting && $preview_health != unhealthy && $db_health != starting && $db_health != unhealthy ]]; then
+    printf 'running\n%s\n' "$summary"
+  elif [[ $ada == absent && $preview == absent && $db == absent ]] || [[ $ada == exited && $preview == exited && $db == exited ]]; then
+    printf 'exited\n%s\n' "$summary"
+  elif [[ $ada == starting || $preview == starting || $db == starting || $ada == restarting || $preview == restarting || $db == restarting || $preview_health == starting || $db_health == starting ]]; then
+    printf 'starting\n%s\n' "$summary"
+  else
+    printf 'partial\n%s\n' "$summary"
+  fi
 }
 
 dev_style() {
@@ -36,7 +56,8 @@ dev_style() {
 }
 
 dev_header() {
-  local state="${1%%$'\n'*}" badge tone
+  local state="${1%%$'\n'*}" details='' badge tone
+  [[ $1 == *$'\n'* ]] && details="${1#*$'\n'}"
   case "$state" in
     running) badge='● 가동 중'; tone=32 ;;
     starting) badge='● 개발 URL 준비 중'; tone=33 ;;
@@ -58,6 +79,9 @@ dev_header() {
   printf '  상태  '
   dev_style "$tone" "$badge"
   printf '\n'
+  if [[ -n $details && $state != unavailable ]]; then
+    printf '  서비스  %s\n' "$details"
+  fi
   if [[ $state == unavailable && $1 == *$'\n'* ]]; then
     printf '  %s\n' "${1#*$'\n'}"
   fi
