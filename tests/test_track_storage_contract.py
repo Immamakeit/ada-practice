@@ -66,6 +66,42 @@ class TrackStorageContractTests(unittest.TestCase):
             self.assertIn(f"procedure {operation}", spec)
             self.assertIn(f"end {operation};", body)
 
+    def test_map_data_api_is_registered_and_requires_authenticated_context(self):
+        applications = (PROJECT_ROOT / "src/radar-web-applications.adb").read_text(
+            encoding="utf-8"
+        )
+        applications_spec = (PROJECT_ROOT / "src/radar-web-applications.ads").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('Name => "observations"', applications)
+        self.assertIn("Radar.Map.Servlets", applications_spec)
+
+        servlet_spec = PROJECT_ROOT / "src/radar-map-servlets.ads"
+        servlet_body = PROJECT_ROOT / "src/radar-map-servlets.adb"
+        self.assertTrue(servlet_spec.exists())
+        self.assertTrue(servlet_body.exists())
+        body = servlet_body.read_text(encoding="utf-8")
+        self.assertIn("if Context = null", body)
+        self.assertIn("Latest_In_Area", body)
+        self.assertIn('application/json', body)
+        script = (PROJECT_ROOT / "scripts/local/ada-dev").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn('<url-pattern>/observations</url-pattern>', script)
+        self.assertIn('<servlet-name>observations</servlet-name>', script)
+
+    def test_latest_track_query_is_area_bounded_and_one_record_per_aircraft(self):
+        store_spec = (PROJECT_ROOT / "src/radar-observations-store.ads").read_text(
+            encoding="utf-8"
+        )
+        store_body = (PROJECT_ROOT / "src/radar-observations-store.adb").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("Latest_In_Area", store_spec)
+        self.assertIn("DISTINCT ON (icao24)", store_body)
+        self.assertIn("latitude BETWEEN ? AND ?", store_body)
+        self.assertIn("longitude BETWEEN ? AND ?", store_body)
+
 
 if __name__ == "__main__":
     unittest.main()

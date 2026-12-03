@@ -65,6 +65,12 @@ EOF
   else
     printf '\napp_login_register=false\n' >> /workspace/config/radar.properties
   fi
+  # AWA 2.5.0은 재설정 토큰을 진단 로그에 기록하므로 해당 로거를 비활성화한다.
+  if grep -q '^log4j.logger.AWA.Users.Services=' /workspace/config/radar.properties; then
+    sed -i 's/^log4j.logger.AWA.Users.Services=.*/log4j.logger.AWA.Users.Services=FATAL/' /workspace/config/radar.properties
+  else
+    printf '\nlog4j.logger.AWA.Users.Services=FATAL\n' >> /workspace/config/radar.properties
+  fi
   cat > /workspace/config/radar-practice.xml <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <module version="1.0">
@@ -82,12 +88,17 @@ EOF
     <servlet-name>collection-settings</servlet-name>
     <url-pattern>/collection-settings</url-pattern>
   </servlet-mapping>
+  <servlet-mapping>
+    <servlet-name>observations</servlet-name>
+    <url-pattern>/observations</url-pattern>
+  </servlet-mapping>
   <url-policy>
     <permission>logged-user</permission>
     <url-pattern>/workspaces/.*</url-pattern>
     <url-pattern>/account-management</url-pattern>
     <url-pattern>/preferences</url-pattern>
     <url-pattern>/collection-settings</url-pattern>
+    <url-pattern>/observations</url-pattern>
   </url-policy>
   <filter-mapping>
     <filter-name>auth-filter</filter-name>
@@ -113,6 +124,14 @@ EOF
   <filter-mapping>
     <filter-name>service</filter-name>
     <url-pattern>/collection-settings</url-pattern>
+  </filter-mapping>
+  <filter-mapping>
+    <filter-name>auth-filter</filter-name>
+    <url-pattern>/observations</url-pattern>
+  </filter-mapping>
+  <filter-mapping>
+    <filter-name>service</filter-name>
+    <url-pattern>/observations</url-pattern>
   </filter-mapping>
 </module>
 EOF

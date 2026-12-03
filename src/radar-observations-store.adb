@@ -159,4 +159,78 @@ package body Radar.Observations.Store is
       end loop;
       return Result;
    end Search;
+
+   function Latest_In_Area
+     (DB             : in out ADO.Sessions.Master_Session;
+      Min_Latitude   : Long_Float;
+      Max_Latitude   : Long_Float;
+      Min_Longitude  : Long_Float;
+      Max_Longitude  : Long_Float)
+      return Observation_Vectors.Vector is
+      Result : Observation_Vectors.Vector;
+   begin
+      if Min_Latitude < -90.0 or else Max_Latitude > 90.0
+        or else Min_Longitude < -180.0 or else Max_Longitude > 180.0
+        or else Min_Latitude > Max_Latitude
+        or else Min_Longitude > Max_Longitude
+      then
+         raise Invalid_Region with "항적 조회 범위가 WGS84 좌표 범위를 벗어났습니다.";
+      end if;
+
+      declare
+         Query : ADO.Statements.Query_Statement
+           := DB.Create_Statement
+             ("SELECT DISTINCT ON (icao24) icao24, callsign, observed_at,"
+              & " last_contact_at, longitude, latitude, baro_altitude, on_ground,"
+              & " velocity, true_track, collected_at"
+              & " FROM radar_track_observation"
+              & " WHERE latitude BETWEEN ? AND ?"
+              & " AND longitude BETWEEN ? AND ? AND observed_at IS NOT NULL"
+              & " ORDER BY icao24, observed_at DESC, collected_at DESC");
+      begin
+         ADO.Parameters.Bind_Param
+           (ADO.Parameters.Abstract_List (Query), Query.Length + 1, Min_Latitude);
+         ADO.Parameters.Bind_Param
+           (ADO.Parameters.Abstract_List (Query), Query.Length + 1, Max_Latitude);
+         ADO.Parameters.Bind_Param
+           (ADO.Parameters.Abstract_List (Query), Query.Length + 1, Min_Longitude);
+         ADO.Parameters.Bind_Param
+           (ADO.Parameters.Abstract_List (Query), Query.Length + 1, Max_Longitude);
+         Query.Execute;
+         while Query.Has_Elements loop
+            declare
+               Item : Radar.Observations.Observation;
+            begin
+               Item.Icao24 := Ada.Strings.Unbounded.To_Unbounded_String
+                 (Query.Get_String (0));
+               Item.Callsign := Ada.Strings.Unbounded.To_Unbounded_String
+                 (Query.Get_String (1));
+               Item.Observed_At :=
+                 (Has_Value => True, Value => Query.Get_Time (2));
+               Item.Last_Contact_At := Query.Get_Time (3);
+               Item.Longitude :=
+                 (Has_Value => True, Value => Query.Get_Long_Float (4));
+               Item.Latitude :=
+                 (Has_Value => True, Value => Query.Get_Long_Float (5));
+               if not Query.Is_Null (6) then
+                  Item.Baro_Altitude :=
+                    (Has_Value => True, Value => Query.Get_Long_Float (6));
+               end if;
+               Item.On_Ground := Query.Get_Boolean (7);
+               if not Query.Is_Null (8) then
+                  Item.Velocity :=
+                    (Has_Value => True, Value => Query.Get_Long_Float (8));
+               end if;
+               if not Query.Is_Null (9) then
+                  Item.True_Track :=
+                    (Has_Value => True, Value => Query.Get_Long_Float (9));
+               end if;
+               Item.Collected_At := Query.Get_Time (10);
+               Result.Append (Item);
+            end;
+            Query.Next;
+         end loop;
+      end;
+      return Result;
+   end Latest_In_Area;
 end Radar.Observations.Store;

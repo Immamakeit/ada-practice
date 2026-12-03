@@ -56,6 +56,7 @@ procedure Track_Observations_Test is
    Factory : ADO.Sessions.Factory.Session_Factory;
    DB      : ADO.Sessions.Master_Session;
    Tracks  : Radar.Observations.Store.Observation_Vectors.Vector;
+   Latest  : Radar.Observations.Store.Observation_Vectors.Vector;
    Parsed  : Radar.OpenSky.Observation_Vectors.Vector;
 
    procedure Require (Condition : Boolean; Message : String) is
@@ -161,6 +162,23 @@ begin
          "관측·수집 시각이 구분되지 않음");
       Require (Query.Get_Integer (4) = 1, "중복 관측값이 한 건으로 유지되지 않음");
    end;
+
+   declare
+      New_Item : Radar.Observations.Observation := Item;
+   begin
+      New_Item.Last_Contact_At := Item.Last_Contact_At + 1.0;
+      New_Item.Observed_At.Value := Item.Observed_At.Value + 1.0;
+      New_Item.Collected_At := Item.Collected_At + 1.0;
+      New_Item.Latitude.Value := 38.0;
+      Radar.Observations.Store.Save (DB, New_Item);
+   end;
+   Latest := Radar.Observations.Store.Latest_In_Area
+     (DB, 37.0, 39.0, -123.0, -121.0);
+   Require (Latest.Length = 1, "표시 범위에서 항공기당 최신 한 건을 반환하지 않음");
+   Require
+     (Latest.First_Element.Icao24 = To_Unbounded_String (Test_Icao)
+      and then Latest.First_Element.Latitude.Value = 38.0,
+      "최신 관측값을 선택하지 않음");
 
    Item.True_Track.Value := 360.0;
    Require (not Radar.Observations.Is_Valid_Observation (Item), "방위각 360도 허용");
