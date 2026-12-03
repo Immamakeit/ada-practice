@@ -1,10 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# 자동 감시와 수동 실행이 같은 빌드 디렉터리를 동시에 수정하지 않게 한다.
-exec 9>/build/.lock
-flock 9
-
 mode="${1:-compile}"
 if [[ ! -e /workspace/alire/alire.lock ]]; then
   mkdir -p /workspace/alire
@@ -26,9 +22,10 @@ fi
 export ALIRE_SETTINGS_DIR="$alire_settings_dir"
 # AWS 24의 개발 모드 경고가 Werror 처리되어 멈추지 않도록 의존 라이브러리는 Release로 빌드한다.
 export MAKEFLAGS="${MAKEFLAGS:+$MAKEFLAGS }DEBUG=false"
-alr build -- -XUTIL_TIME_64=no --relocate-build-tree=/build --root-dir=/workspace >&2
+# 빌드만 잠가 서버와 관리 CLI가 실행 중인 동안 다른 작업을 막지 않게 한다.
+flock /build/.lock alr build -- -XUTIL_TIME_64=no --relocate-build-tree=/build --root-dir=/workspace >&2
 
-if [[ $mode == preview || $mode == server || $mode == user || $mode == migrate ]]; then
+if [[ $mode == preview || $mode == server || $mode == user || $mode == migrate || $mode == admin ]]; then
   awa_config="$(find /build/alire/cache/releases -path '*/awa/config/awa.xml' -print -quit)"
   awa_module_config="${awa_config%/awa.xml}"
   if [[ -z $awa_config || ! -f $awa_module_config/users.xml ]]; then
@@ -52,6 +49,7 @@ app.config.plugins=radar-practice.xml
 app_name=Ada Practice
 contextPath=/radar
 view.dir=/workspace/web;$awa_root/awa/web
+view.ext=.html
 bundle.dir=/workspace/bundles;$awa_root/awa/bundles
 app_url_base=http://localhost:8080/radar
 app_login_register=false
@@ -61,14 +59,28 @@ ado.migrate.paths=/workspace/db/migrate;$awa_root/awa/db/migrate;$awa_root/ada-a
 mail.smtp.host=mailpit
 mail.smtp.port=1025
 EOF
-    cat > /workspace/config/radar-practice.xml <<'EOF'
-<?xml version="1.0" encoding="UTF-8"?>
-<module version="1.0"><application/></module>
-EOF
   fi
+  cat > /workspace/config/radar-practice.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<module version="1.0">
+  <application>
+  </application>
+  <url-policy>
+    <permission>logged-user</permission>
+    <url-pattern>/workspaces/.*</url-pattern>
+  </url-policy>
+  <filter-mapping>
+    <filter-name>auth-filter</filter-name>
+    <url-pattern>/workspaces/*.html</url-pattern>
+  </filter-mapping>
+</module>
+EOF
   if ! grep -q '^ado.migrate.paths=' /workspace/config/radar.properties; then
     printf '\nado.migrate.paths=/workspace/db/migrate;%s/awa/db/migrate;%s/ada-ado/db/migrate\n' \
       "$awa_root" "$awa_root" >> /workspace/config/radar.properties
+  fi
+  if ! grep -q '^view.ext=' /workspace/config/radar.properties; then
+    printf '\nview.ext=.html\n' >> /workspace/config/radar.properties
   fi
   export DATABASE_URL='postgresql://ada_practice@db:5432/ada_practice'
   /usr/local/bin/bootstrap-db "$awa_root"
@@ -84,6 +96,55 @@ case "$mode" in
     shift
     /build/bin/ada_practice -c /workspace/config/ada-practice.properties migrate --execute >&2
     exec /build/bin/ada_practice -c /workspace/config/ada-practice.properties user "$@"
+    ;;
+  admin)
+    action="${2:-}"
+    email="${3:-}"
+    if [[ -z $email || ( $action != create && $action != recover ) ]]; then
+      echo '사용법: ada-dev admin create|recover 이메일' >&2
+      exit 2
+    fi
+    if [[ $action == create ]]; then
+      /build/bin/ada_practice -c /workspace/config/ada-practice.properties migrate --execute >&2
+      admin_count="$(psql "$DATABASE_URL" -Atqc "SELECT count(*) FROM radar_user_role WHERE role = 'admin'")"
+      if [[ $admin_count != 0 ]]; then
+        echo '관리자 계정이 이미 있습니다. 복구 명령을 사용하세요.' >&2
+        exit 1
+      fi
+      registration_result="$(/build/bin/ada_practice -c /workspace/config/ada-practice.properties user --register --no-email "$email")"
+      registration_key="$(printf '%s\n' "$registration_result" | sed -n 's/^Registration key: //p')"
+      if [[ -z $registration_key ]]; then
+        printf '%s\n' "$registration_result"
+        echo '등록 키를 받아오지 못했습니다.' >&2
+        exit 1
+      fi
+      psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v email="$email" <<'SQL'
+INSERT INTO radar_user_role (user_id, role)
+SELECT u.id, 'admin'
+FROM awa_user u JOIN awa_email e ON e.user_id = u.id
+WHERE e.email = :'email'
+ON CONFLICT (user_id) DO UPDATE SET role = 'admin';
+SQL
+      registration_key_url="$(python3 -c 'import sys; from urllib.parse import quote; print(quote(sys.argv[1], safe=""))' "$registration_key")"
+      echo "$email 계정을 최초 관리자로 등록했습니다."
+      printf '암호 설정 주소: http://localhost:8080/radar/auth/validate/%s\n' "$registration_key_url"
+    else
+      user_id="$(psql "$DATABASE_URL" -v email="$email" -Atq <<'SQL'
+SELECT u.id FROM awa_user u JOIN awa_email e ON e.user_id = u.id WHERE e.email = :'email';
+SQL
+)"
+      if [[ -z $user_id ]]; then
+        echo '복구할 계정을 찾을 수 없습니다.' >&2
+        exit 1
+      fi
+      /build/bin/ada_practice -c /workspace/config/ada-practice.properties user --enable "$email"
+      psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v user_id="$user_id" <<'SQL'
+INSERT INTO radar_user_role (user_id, role)
+VALUES (:'user_id'::bigint, 'admin')
+ON CONFLICT (user_id) DO UPDATE SET role = 'admin';
+SQL
+      echo '관리자 권한과 계정 활성 상태를 복구했습니다.'
+    fi
     ;;
   migrate)
     exec /build/bin/ada_practice -c /workspace/config/ada-practice.properties migrate --execute

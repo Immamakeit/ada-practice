@@ -23,6 +23,7 @@ ada-practice 로컬 개발 환경
   ./dev.sh compile     Ada 컴파일 후 .local/artifacts에 실행 파일 보관
   ./dev.sh run         Ada 코드 빌드 후 한 번 실행
   ./dev.sh user ...    AWA 사용자 관리 명령 (서비스 시작 후 사용)
+  ./dev.sh admin create|recover 이메일  최초 관리자 생성 또는 복구
   ./dev.sh migrate     AWA 데이터베이스 스키마 적용
   ./dev.sh shell       임시 개발 컨테이너에서 Bash 열기
   ./dev.sh volumes     이 프로젝트의 볼륨만 표시
@@ -99,6 +100,7 @@ dev_operation() {
     compile) dev_compile ;;
     run) "$invoke" run --rm --no-deps -T ada ada-dev run ;;
     user) "$invoke" run --rm --no-deps -T ada ada-dev user "$@" ;;
+    admin) "$invoke" run --rm --no-deps -T ada ada-dev admin "$@" ;;
     migrate) "$invoke" run --rm --no-deps -T ada ada-dev migrate ;;
     shell) "$invoke" run --rm --no-deps ada bash ;;
     volumes) docker volume ls --filter label=com.docker.compose.project=ada-practice ;;
@@ -120,7 +122,7 @@ main() {
       fi
       return
       ;;
-    setup|start|up|stop|down|restart|remove|reset|status|logs|build|compile|run|user|migrate|shell|volumes) ;;
+    setup|start|up|stop|down|restart|remove|reset|status|logs|build|compile|run|user|admin|migrate|shell|volumes) ;;
     *)
       printf '알 수 없는 명령입니다. %s\n' "$command" >&2
       usage >&2

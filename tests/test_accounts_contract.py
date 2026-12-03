@@ -18,6 +18,7 @@ class AccountsIntegrationContractTests(unittest.TestCase):
         self.assertIn("Register", applications)
         self.assertIn("app_login_register=false", script)
         self.assertIn("radar.config=/workspace/config/radar.properties", script)
+        self.assertIn("view.ext=.html", script)
         self.assertIn("awa/db/migrate", script)
 
     def test_awa_cli_user_and_migration_commands_are_available(self):
@@ -37,6 +38,14 @@ class AccountsIntegrationContractTests(unittest.TestCase):
         self.assertIn("user)", dev)
         self.assertIn("-c /workspace/config/ada-practice.properties user", script)
 
+    def test_build_lock_is_released_before_long_lived_web_and_cli_commands(self):
+        script = (PROJECT_ROOT / "scripts/local/ada-dev").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertNotIn("exec 9>/build/.lock", script)
+        self.assertIn("flock /build/.lock alr build", script)
+
     def test_application_migration_directory_is_versioned(self):
         self.assertTrue((PROJECT_ROOT / "db/migrate/.gitkeep").is_file())
 
@@ -55,6 +64,48 @@ class AccountsIntegrationContractTests(unittest.TestCase):
         self.assertIn("ado_sequence", bootstrap)
         self.assertIn("awa_user", bootstrap)
         self.assertIn("bootstrap-db", script)
+
+    def test_account_migration_stores_user_roles_and_private_settings(self):
+        migration = (
+            PROJECT_ROOT
+            / "db/migrate/radar_practice/1/001-postgresql-account-settings.sql"
+        ).read_text(encoding="utf-8")
+
+        self.assertIn("radar_user_role", migration)
+        self.assertIn("radar_user_settings", migration)
+        self.assertIn("REFERENCES awa_user(id)", migration)
+        self.assertIn("jsonb", migration.lower())
+
+    def test_cli_has_first_admin_and_recovery_commands(self):
+        script = (PROJECT_ROOT / "scripts/local/ada-dev").read_text(
+            encoding="utf-8"
+        )
+        dev = (PROJECT_ROOT / "dev.sh").read_text(encoding="utf-8")
+
+        self.assertIn("admin)", script)
+        self.assertIn("create|recover", script)
+        self.assertIn("/auth/validate/", script)
+        self.assertIn("urllib.parse import quote", script)
+        self.assertIn("admin)", dev)
+
+    def test_authenticated_landing_page_exists_for_login_redirect(self):
+        page = (PROJECT_ROOT / "web/workspaces/main.xhtml").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn('/WEB-INF/layouts/layout.xhtml', page)
+        self.assertIn("관제 대시보드", page)
+
+    def test_authenticated_dashboard_routes_require_a_login(self):
+        script = (PROJECT_ROOT / "scripts/local/ada-dev").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("<permission>logged-user</permission>", script)
+        self.assertIn("<url-pattern>/workspaces/.*</url-pattern>", script)
+        self.assertIn("<filter-name>auth-filter</filter-name>", script)
+        self.assertIn("<url-pattern>/workspaces/*.html</url-pattern>", script)
+        self.assertLess(script.index("</application>"), script.index("<url-policy>"))
 
 
 if __name__ == "__main__":
