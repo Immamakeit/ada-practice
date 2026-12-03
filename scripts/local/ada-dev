@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# 자동 감시와 수동 실행이 같은 빌드 디렉터리를 동시에 수정하지 않게 한다.
+exec 9>/build/.lock
+flock 9
+
+mode="${1:-compile}"
+if [[ $mode == preview ]]; then
+  : > /build/preview.log
+fi
+
+gprbuild -p -P /workspace/ada_practice.gpr \
+  --relocate-build-tree=/build --root-dir=/workspace >&2
+
+case "$mode" in
+  run) exec /build/bin/ada_practice ;;
+  preview) /build/bin/ada_practice | tee /build/preview.log ;;
+  export) cat /build/bin/ada_practice ;;
+esac

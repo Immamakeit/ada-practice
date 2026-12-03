@@ -1,0 +1,43 @@
+name: ada-practice
+
+services:
+  ada:
+    build: ./scripts/local
+    image: ada-practice-dev
+    init: true
+    working_dir: /workspace
+    volumes:
+      - .:/workspace:ro
+      - build:/build
+    command:
+      - watchmedo
+      - auto-restart
+      - --directory=/workspace
+      - --recursive
+      - --ignore-directories
+      - --patterns=*.ads;*.adb;*.gpr
+      - --debounce-interval=0.3
+      - --no-restart-on-command-exit
+      - ada-dev
+      - preview
+
+  preview:
+    image: ada-practice-dev
+    pull_policy: never
+    command: ["python3", "/preview/server.py"]
+    depends_on:
+      - ada
+    ports:
+      - "127.0.0.1:${ADA_DEV_PORT:-5173}:5173"
+    volumes:
+      - ./scripts/local/preview:/preview:ro
+      - build:/build:ro
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5173/healthz', timeout=2).close()"]
+      interval: 2s
+      timeout: 3s
+      retries: 6
+
+volumes:
+  build:
+    name: ada-practice-build

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ada 연습 · 관측 로그</title>
+<style>
+  :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #101820; color: #e8f0f6; }
+  main { max-width: 56rem; margin: 4rem auto; padding: 0 1.5rem; }
+  h1 { font-size: 1.8rem; margin-bottom: 1.25rem; }
+  pre { border: 1px solid #34505e; border-radius: .5rem; padding: 1.25rem; background: #17252f;
+        color: #dbecf1; font-family: ui-monospace, monospace; line-height: 1.65; white-space: pre-wrap; }
+</style>
+<main>
+  <h1>Ada 관측 로그</h1>
+  <pre id="output">관측값을 기다리는 중입니다.</pre>
+</main>
+<script>
+  const output = document.querySelector('#output');
+
+  async function refresh() {
+    try {
+      const response = await fetch('/output');
+      if (!response.ok) throw new Error(response.status);
+      const text = await response.text();
+      output.textContent = text || '관측값을 기다리는 중입니다.';
+    } catch {
+      output.textContent = '관측 로그에 연결할 수 없습니다.';
+    } finally {
+      setTimeout(refresh, 500);
+    }
+  }
+
+  refresh();
+</script>
+</html>
