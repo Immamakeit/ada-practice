@@ -56,6 +56,22 @@ class ComposeContractTests(unittest.TestCase):
         self.assertIn("healthcheck", database)
         self.assertNotIn("ports", database)
 
+    def test_local_mailpit_has_project_named_persistent_storage(self):
+        mailpit = self.services["mailpit"]
+        self.assertEqual(mailpit["image"], "axllent/mailpit:v1.27.4")
+        self.assertEqual(
+            self.configuration["volumes"]["mailpit_data"]["name"],
+            "ada-practice-mailpit-data",
+        )
+        self.assertTrue(
+            any(
+                port["host_ip"] == "127.0.0.1"
+                and port["target"] == 8025
+                and port["published"] == "8025"
+                for port in mailpit["ports"]
+            )
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

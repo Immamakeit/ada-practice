@@ -60,18 +60,33 @@ mail.smtp.host=mailpit
 mail.smtp.port=1025
 EOF
   fi
+  if grep -q '^app_login_register=' /workspace/config/radar.properties; then
+    sed -i 's/^app_login_register=.*/app_login_register=false/' /workspace/config/radar.properties
+  else
+    printf '\napp_login_register=false\n' >> /workspace/config/radar.properties
+  fi
   cat > /workspace/config/radar-practice.xml <<'EOF'
 <?xml version="1.0" encoding="UTF-8"?>
 <module version="1.0">
   <application>
   </application>
+  <servlet-mapping>
+    <servlet-name>accounts</servlet-name>
+    <url-pattern>/account-management</url-pattern>
+  </servlet-mapping>
   <url-policy>
     <permission>logged-user</permission>
     <url-pattern>/workspaces/.*</url-pattern>
+    <url-pattern>/account-management</url-pattern>
   </url-policy>
   <filter-mapping>
     <filter-name>auth-filter</filter-name>
     <url-pattern>/workspaces/*.html</url-pattern>
+    <url-pattern>/account-management</url-pattern>
+  </filter-mapping>
+  <filter-mapping>
+    <filter-name>service</filter-name>
+    <url-pattern>/account-management</url-pattern>
   </filter-mapping>
 </module>
 EOF

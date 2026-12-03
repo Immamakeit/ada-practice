@@ -107,6 +107,53 @@ class AccountsIntegrationContractTests(unittest.TestCase):
         self.assertIn("<url-pattern>/workspaces/*.html</url-pattern>", script)
         self.assertLess(script.index("</application>"), script.index("<url-policy>"))
 
+    def test_account_management_is_served_only_through_authenticated_awa_route(self):
+        applications = (PROJECT_ROOT / "src/radar-web-applications.adb").read_text(
+            encoding="utf-8"
+        )
+        spec = (PROJECT_ROOT / "src/radar-web-applications.ads").read_text(
+            encoding="utf-8"
+        )
+        script = (PROJECT_ROOT / "scripts/local/ada-dev").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn('Name => "accounts"', applications)
+        self.assertIn("Account_Admin", spec)
+        self.assertIn("/account-management", script)
+        self.assertIn("logged-user", script)
+        self.assertIn('<filter-name>service</filter-name>', script)
+
+    def test_account_management_checks_admin_role_on_the_server(self):
+        accounts = (PROJECT_ROOT / "src/radar-accounts-servlets.adb").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("AWA.Services.Contexts.Current", accounts)
+        self.assertIn("radar_user_role", accounts)
+        self.assertIn("SC_FORBIDDEN", accounts)
+        self.assertIn("Create_Access_Key", accounts)
+        self.assertIn("Message.Send", accounts)
+
+    def test_account_management_cannot_remove_the_current_or_last_admin(self):
+        accounts = (PROJECT_ROOT / "src/radar-accounts-servlets.adb").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn("현재 로그인한 관리자의 권한은 내릴 수 없습니다.", accounts)
+        self.assertIn("마지막 관리자 권한은 내릴 수 없습니다.", accounts)
+        self.assertIn("SELECT COUNT(*) FROM radar_user_role WHERE role = 'admin'", accounts)
+
+    def test_duplicate_account_invitation_is_reported_without_creating_another_user(self):
+        accounts = (PROJECT_ROOT / "src/radar-accounts-servlets.adb").read_text(
+            encoding="utf-8"
+        )
+
+        self.assertIn(
+            "when AWA.Users.Services.User_Exist =>\n         raise;", accounts
+        )
+        self.assertIn("이미 등록된 이메일입니다.", accounts)
+
 
 if __name__ == "__main__":
     unittest.main()

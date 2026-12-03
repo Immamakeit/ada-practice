@@ -62,8 +62,19 @@ services:
       timeout: 3s
       retries: 6
 
+  mailpit:
+    image: axllent/mailpit:v1.27.4
+    ports:
+      - "127.0.0.1:8025:8025"
+    volumes:
+      - mailpit_data:/data
+    environment:
+      MP_DATABASE: /data/mailpit.db
+
 volumes:
   build:
     name: ada-practice-build
   postgres_data:
     name: ada-practice-postgres-data
+  mailpit_data:
+    name: ada-practice-mailpit-data

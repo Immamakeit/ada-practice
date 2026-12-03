@@ -41,7 +41,7 @@ compose_exec() {
 dev_confirm_reset() {
   local answer
   printf 'ada-practice의 컨테이너와 네트워크, 다음 데이터 볼륨을 삭제합니다.\n'
-  printf '  ada-practice-build\n  ada-practice-postgres-data\n'
+  printf '  ada-practice-build\n  ada-practice-postgres-data\n  ada-practice-mailpit-data\n'
   printf '계속하려면 y를 누른 뒤 Enter를 누르세요 [y/N] '
   IFS= read -r answer && [[ $answer == [yY] ]]
 }

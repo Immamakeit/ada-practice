@@ -1,4 +1,5 @@
 with AWA.Applications;
+with AWA.Mail.Modules;
 with AWA.Users.Modules;
 
 package body Radar.Web.Applications is
@@ -13,6 +14,8 @@ package body Radar.Web.Applications is
       App.Add_Servlet (Name => "auth", Server => App.Self.Auth'Access);
       App.Add_Servlet
         (Name => "verify-auth", Server => App.Self.Verify_Auth'Access);
+      App.Add_Servlet
+        (Name => "accounts", Server => App.Self.Account_Admin'Access);
    end Initialize_Servlets;
 
    overriding
@@ -35,5 +38,10 @@ package body Radar.Web.Applications is
          Name   => AWA.Users.Modules.NAME,
          URI    => "user",
          Module => App.User_Module'Access);
+      AWA.Applications.Register
+        (App    => App.Self.all'Access,
+         Name   => AWA.Mail.Modules.NAME,
+         URI    => "mail",
+         Module => App.Mail_Module'Access);
    end Initialize_Modules;
 end Radar.Web.Applications;

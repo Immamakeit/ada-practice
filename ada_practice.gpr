@@ -1,6 +1,7 @@
 with "awa";
 with "servletada_aws";
 with "ado_postgresql";
+with "awa_mail";
 
 project Ada_Practice is
    for Source_Dirs use ("src");

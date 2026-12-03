@@ -9,7 +9,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 
 class ResetConfirmationTests(unittest.TestCase):
-    def test_reset_confirmation_names_both_project_volumes(self):
+    def test_reset_confirmation_names_all_project_volumes(self):
         with tempfile.TemporaryDirectory() as temporary:
             bin_dir = Path(temporary) / "bin"
             bin_dir.mkdir()
@@ -31,6 +31,7 @@ class ResetConfirmationTests(unittest.TestCase):
 
             self.assertIn("ada-practice-build", result.stdout)
             self.assertIn("ada-practice-postgres-data", result.stdout)
+            self.assertIn("ada-practice-mailpit-data", result.stdout)
             self.assertIn("초기화를 취소했습니다", result.stdout)
 
 

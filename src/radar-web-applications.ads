@@ -3,11 +3,13 @@ with ASF.Servlets.Faces;
 with AWA.Applications;
 with AWA.Services.Filters;
 with AWA.Users.Modules;
+with AWA.Mail.Modules;
 with AWA.Users.Servlets;
 with Servlet.Core.Files;
 with Servlet.Filters.Cache_Control;
 with Servlet.Filters.Dump;
 with Servlet.Security.Servlets;
+with Radar.Accounts.Servlets;
 
 package Radar.Web.Applications is
    type Application is new AWA.Applications.Application with private;
@@ -34,5 +36,7 @@ private
       Service_Filter : aliased AWA.Services.Filters.Service_Filter;
       No_Cache       : aliased Servlet.Filters.Cache_Control.Cache_Control_Filter;
       User_Module    : aliased AWA.Users.Modules.User_Module;
+      Mail_Module    : aliased AWA.Mail.Modules.Mail_Module;
+      Account_Admin  : aliased Radar.Accounts.Servlets.Account_Admin_Servlet;
    end record;
 end Radar.Web.Applications;
