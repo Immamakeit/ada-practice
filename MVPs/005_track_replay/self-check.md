@@ -1,20 +1,18 @@
 # 005 공용 항적 재생 직접 확인
 
-- 상태: 미구현
-- 확인 기준 커밋: 미구현
-- 예상 소요 시간: 구현 후 산정
+- 상태: 일부 구현 · Ada 저장소의 항공기별 기간 조회
+- 확인 기준 커밋: `31483f7`
+- 예상 소요 시간: 2분
 
 ## 준비물
 
-- 저장된 테스트 항적 두 건 이상
-- 브라우저와 로컬 DB
+- 실행 중인 개발환경: `./dev.sh start`
+- 컨테이너 안에서 Ada 테스트를 빌드할 수 있는 Alire 설정
 
 ## 확인 절차
 
-현재 기능이 구현되지 않아 통과 가능한 검증이 아니다. 실제 검색 필드와 재생 조작을 구현하면서 추가한다.
-
-1. 항공기 식별값과 시간 범위를 지정해 항적을 검색한다.
-   - 기대 결과: 조건에 맞는 항적만 시간순으로 표시된다.
+1. Ada 저장소의 항적 검색 확인을 실행한다: `docker compose exec -T ada sh -lc 'export ALIRE_SETTINGS_DIR=/build/alire/settings; export MAKEFLAGS=DEBUG=false; cd /workspace; alr exec -- gprbuild -P tests/ada/ada_practice_tests.gpr -XUTIL_TIME_64=no --relocate-build-tree=/build --root-dir=/workspace && /build/bin/track_observations_test'`.
+   - 기대 결과: 테스트 관측값이 저장되고 ICAO24와 원본 관측 시각 범위에 해당하는 좌표가 검색된다. 끝나면 테스트 자료가 삭제된다.
 2. 재생·일시 정지·시간 이동·속도 변경을 차례로 실행한다.
    - 기대 결과: 선택한 시간과 속도가 반영되고 지도 표식이 저장 좌표를 따라 움직인다.
 3. 기록이 없는 시간 구간을 검색하고 재생한다.
@@ -22,7 +20,7 @@
 
 ## 정리
 
-- 구현 후 테스트 항적을 제거하는 절차를 추가한다.
+- 자동화 확인에서 만든 테스트 항적은 실행 종료 전에 삭제된다.
 
 ## 확인 기록
 

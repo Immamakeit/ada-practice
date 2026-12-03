@@ -8,11 +8,11 @@
 
 ## 구현 체크리스트
 
-- [ ] **구현 단위:** 저장된 항적을 항공기 식별값과 시간 범위로 조회한다.
-  - 직접 확인 시나리오: 테스트용 항적을 두 항공기와 서로 다른 시간대로 저장한 뒤, 각 항공기와 시간 범위를 바꾸어 조회한다.
-  - 기대 결과: 조회 조건에 맞는 항적만 시간순으로 반환되고 다른 항공기 자료는 섞이지 않는다.
+- [x] **구현 단위:** 저장된 항적을 항공기 식별값과 시간 범위로 조회한다.
+  - 직접 확인 시나리오: `docker compose exec -T ada sh -lc 'export ALIRE_SETTINGS_DIR=/build/alire/settings; export MAKEFLAGS=DEBUG=false; cd /workspace; alr exec -- gprbuild -P tests/ada/ada_practice_tests.gpr -XUTIL_TIME_64=no --relocate-build-tree=/build --root-dir=/workspace && /build/bin/track_observations_test'`를 실행한다.
+  - 기대 결과: ICAO24와 원본 관측 시각 범위로 항적을 시간순 조회하고 저장 좌표를 확인한 뒤 테스트 자료를 정리한다.
   - 사용자 확인: 대기
-  - 구현 커밋: 대기
+  - 구현 커밋: `31483f7`
 
 - [ ] **구현 단위:** 재생 타임라인에 시작·일시 정지·시간 이동·속도 조절을 구현한다.
   - 직접 확인 시나리오: 항적을 열고 재생한 다음 일시 정지, 중간 시점 이동, 다른 속도 재생을 차례로 실행한다.

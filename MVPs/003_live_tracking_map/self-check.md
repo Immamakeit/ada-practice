@@ -17,11 +17,13 @@
 
 1. 관리자로 로그인해 `http://localhost:8080/radar/collection-settings`를 연다. 최소 위도 `32.0`, 최대 위도 `40.0`, 최소 경도 `124.0`, 최대 경도 `132.0`, 수집 주기 `60`초를 저장한다. 페이지를 새로고침하고 입력값을 확인한다. 일반 사용자 계정으로 같은 주소를 연다.
    - 기대 결과: 관리자 화면에 다섯 값이 복원된다. 일반 사용자는 HTTP 403으로 거부된다. DB의 `radar_collection_config`에는 설정 한 행이 있다.
-2. 수집을 시작하고 성공·제한·오류 상태를 확인한다.
+2. Ada 관측값 검증·DB 저장 테스트를 실행한다: `docker compose exec -T ada sh -lc 'export ALIRE_SETTINGS_DIR=/build/alire/settings; export MAKEFLAGS=DEBUG=false; cd /workspace; alr exec -- gprbuild -P tests/ada/ada_practice_tests.gpr -XUTIL_TIME_64=no --relocate-build-tree=/build --root-dir=/workspace && /build/bin/track_observations_test'`.
+   - 기대 결과: 좌표·ICAO24 오류가 거부되고, 중복 저장은 한 행으로 유지되며 원본 시각·수집 시각과 항공기별 시간 범위 조회가 확인된다. 테스트 관측값은 실행 종료 전에 삭제된다.
+3. 수집을 시작하고 성공·제한·오류 상태를 확인한다.
    - 기대 결과: 응답 제한과 연결 오류가 구분되고 마지막 성공 시각을 확인할 수 있다.
-3. 수집된 위치를 DB에서 확인하고 지도를 연다.
+4. 수집된 위치를 DB에서 확인하고 지도를 연다.
    - 기대 결과: 원본 시각과 수집 시각이 구별되며 위치가 있는 항공기만 지도에 표시된다.
-4. 표식, 검색, 기본 필터와 사용자 표시 영역을 조작한다.
+5. 표식, 검색, 기본 필터와 사용자 표시 영역을 조작한다.
    - 기대 결과: 항공기 상세가 보이고 사용자 화면 영역은 관리자 수집 설정에 영향을 주지 않는다.
 
 ## 정리

@@ -14,15 +14,15 @@
   - 사용자 확인: 대기
   - 구현 커밋: `7c6e35a`
 
+- [x] **구현 단위:** 항적 관측값을 Ada 자료형으로 검증하고 원본·수집 시각을 구분해 공용 DB에 저장한다.
+  - 직접 확인 시나리오: `docker compose exec -T ada sh -lc 'export ALIRE_SETTINGS_DIR=/build/alire/settings; export MAKEFLAGS=DEBUG=false; cd /workspace; alr exec -- gprbuild -P tests/ada/ada_practice_tests.gpr -XUTIL_TIME_64=no --relocate-build-tree=/build --root-dir=/workspace && /build/bin/track_observations_test'`를 실행한다.
+  - 기대 결과: 좌표·ICAO24 검증, 중복 방지, 원본·수집 시각 분리와 시간 범위 조회 테스트가 통과하고 테스트 관측값은 정리된다.
+  - 사용자 확인: 대기
+  - 구현 커밋: `5619c54`, `31483f7`
+
 - [ ] **구현 단위:** Ada 수집기가 OpenSky API에서 상태 벡터를 가져오고 요청 제한·오류에 대응한다.
   - 직접 확인 시나리오: OpenSky 설정을 완료한 상태에서 수집을 시작하고, 이후 테스트 환경에서 제한 응답 또는 연결 오류를 발생시켜 로그와 관리자 상태를 확인한다.
   - 기대 결과: 성공한 데이터는 처리되고, 제한 응답 후에는 안내된 대기·재시도 정책을 따르며 실패 상태와 마지막 성공 시각이 표시된다.
-  - 사용자 확인: 대기
-  - 구현 커밋: 대기
-
-- [ ] **구현 단위:** 위치값을 검증·정규화하고 원본 관측 시각과 수집 시각을 구분해 공용 DB에 저장한다.
-  - 직접 확인 시나리오: 위치가 포함된 응답을 수집한 뒤 DB에서 항공기 식별값, 좌표, 원본 시각, 수집 시각을 확인한다.
-  - 기대 결과: 시각 두 종류가 구분되어 있고, 잘못되거나 위치가 없는 값은 지도 좌표로 처리되지 않는다.
   - 사용자 확인: 대기
   - 구현 커밋: 대기
 
