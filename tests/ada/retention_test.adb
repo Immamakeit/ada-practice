@@ -37,6 +37,13 @@ procedure Retention_Test is
       Query.Execute;
       return Query.Get_Integer (0);
    end Count_Payload;
+
+   function Fingerprint (Command : String) return String is
+      Query : ADO.Statements.Query_Statement := DB.Create_Statement (Command);
+   begin
+      Query.Execute;
+      return Query.Get_String (0);
+   end Fingerprint;
 begin
    ADO.Postgresql.Initialize;
    Factory.Create ("postgresql://db:5432/ada_practice?user=ada_practice");
@@ -52,6 +59,15 @@ begin
       & "max_age_days BIGINT NOT NULL, max_storage_bytes BIGINT NOT NULL,"
       & "used_before_bytes BIGINT NOT NULL, used_after_bytes BIGINT NOT NULL,"
       & "deleted_rows BIGINT NOT NULL, result_status VARCHAR(16) NOT NULL)");
+   declare
+      Users_Before : constant String := Fingerprint
+        ("SELECT MD5(COALESCE(STRING_AGG(CAST(id AS text) || ':' "
+         & "|| CAST(status AS text), ',' ORDER BY id), '')) FROM awa_user");
+      Settings_Before : constant String := Fingerprint
+        ("SELECT MD5(COALESCE(STRING_AGG(CAST(user_id AS text) || ':' "
+         & "|| CAST(settings AS text), ',' ORDER BY user_id), '')) "
+         & "FROM radar_user_settings");
+   begin
    Execute_SQL
      ("INSERT INTO radar_track_observation (collected_at, payload) VALUES "
       & "(CURRENT_TIMESTAMP - INTERVAL '10 days', 'SAME_SIZE_RECORD'), "
@@ -106,6 +122,18 @@ begin
             & "/" & Long_Long_Integer'Image (By_Size.Used_After));
       end;
    end;
-
-   Ada.Text_IO.Put_Line ("항적 보관 정리 테스트 통과");
+      Require
+        (Fingerprint
+           ("SELECT MD5(COALESCE(STRING_AGG(CAST(id AS text) || ':' "
+            & "|| CAST(status AS text), ',' ORDER BY id), '')) FROM awa_user")
+         = Users_Before,
+         "보관 정리 전후 사용자 계정이 달라짐");
+      Require
+        (Fingerprint
+           ("SELECT MD5(COALESCE(STRING_AGG(CAST(user_id AS text) || ':' "
+            & "|| CAST(settings AS text), ',' ORDER BY user_id), '')) "
+            & "FROM radar_user_settings") = Settings_Before,
+         "보관 정리 전후 개인 설정이 달라짐");
+      Ada.Text_IO.Put_Line ("항적 보관 정리 테스트 통과");
+   end;
 end Retention_Test;
