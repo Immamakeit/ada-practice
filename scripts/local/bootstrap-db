@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+awa_root="${1:?AWA source directory is required}"
+db_url="${DATABASE_URL:-postgresql://ada_practice@db:5432/ada_practice}"
+
+if [[ "$(psql "$db_url" -Atqc "SELECT to_regclass('public.ado_sequence') IS NOT NULL")" != t ]]; then
+  psql "$db_url" -v ON_ERROR_STOP=1 -f "$awa_root/ada-ado/db/postgresql/ado-postgresql.sql"
+fi
+
+if [[ "$(psql "$db_url" -Atqc "SELECT to_regclass('public.awa_user') IS NOT NULL")" != t ]]; then
+  # AWA 2.5.0의 초기 SQL은 PostgreSQL 문자열을 큰따옴표로 감싸므로 실행 전에 보정한다.
+  sed "s/VALUES (\"awa\", 3)/VALUES ('awa', 3)/" \
+    "$awa_root/awa/db/postgresql/awa-postgresql.sql" \
+    | psql "$db_url" -v ON_ERROR_STOP=1
+fi

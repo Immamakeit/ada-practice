@@ -7,3 +7,5 @@ project-files = ["ada_practice.gpr"]
 [[depends-on]]
 awa = "^2.5.0"
 ado_postgresql = "^2.5.0"
+servletada_aws = "^1.8.2"
+wikiada = "1.4.1"

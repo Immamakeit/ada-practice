@@ -26,10 +26,72 @@ fi
 export ALIRE_SETTINGS_DIR="$alire_settings_dir"
 # AWS 24의 개발 모드 경고가 Werror 처리되어 멈추지 않도록 의존 라이브러리는 Release로 빌드한다.
 export MAKEFLAGS="${MAKEFLAGS:+$MAKEFLAGS }DEBUG=false"
-alr build -- --relocate-build-tree=/build --root-dir=/workspace >&2
+alr build -- -XUTIL_TIME_64=no --relocate-build-tree=/build --root-dir=/workspace >&2
+
+if [[ $mode == preview || $mode == server || $mode == user || $mode == migrate ]]; then
+  awa_config="$(find /build/alire/cache/releases -path '*/awa/config/awa.xml' -print -quit)"
+  awa_module_config="${awa_config%/awa.xml}"
+  if [[ -z $awa_config || ! -f $awa_module_config/users.xml ]]; then
+    echo 'AWA 기본 설정 파일을 Alire 캐시에서 찾을 수 없습니다.' >&2
+    exit 1
+  fi
+  cp -n "$awa_config" /workspace/config/awa.xml
+  cp -n "$awa_module_config/users.xml" /workspace/config/users.xml
+  cp -n "$awa_module_config/mail.xml" /workspace/config/mail.xml
+  awa_root="${awa_config%/awa/config/awa.xml}"
+  if [[ ! -e /workspace/config/ada-practice.properties ]]; then
+    auth_key="$(openssl rand -hex 32)"
+    cat > /workspace/config/ada-practice.properties <<'EOF'
+radar.config=/workspace/config/radar.properties
+EOF
+    cat > /workspace/config/radar.properties <<EOF
+app_search_dirs=/workspace;$awa_root
+app.modules.dir=/workspace/config;$awa_root/awa/config
+app.config=awa.xml
+app.config.plugins=radar-practice.xml
+app_name=Ada Practice
+contextPath=/radar
+view.dir=/workspace/web;$awa_root/awa/web
+bundle.dir=/workspace/bundles;$awa_root/awa/bundles
+app_url_base=http://localhost:8080/radar
+app_login_register=false
+users.auth_key=$auth_key
+database=postgresql://db:5432/ada_practice?user=ada_practice
+ado.migrate.paths=/workspace/db/migrate;$awa_root/awa/db/migrate;$awa_root/ada-ado/db/migrate
+mail.smtp.host=mailpit
+mail.smtp.port=1025
+EOF
+    cat > /workspace/config/radar-practice.xml <<'EOF'
+<?xml version="1.0" encoding="UTF-8"?>
+<module version="1.0"><application/></module>
+EOF
+  fi
+  if ! grep -q '^ado.migrate.paths=' /workspace/config/radar.properties; then
+    printf '\nado.migrate.paths=/workspace/db/migrate;%s/awa/db/migrate;%s/ada-ado/db/migrate\n' \
+      "$awa_root" "$awa_root" >> /workspace/config/radar.properties
+  fi
+  export DATABASE_URL='postgresql://ada_practice@db:5432/ada_practice'
+  /usr/local/bin/bootstrap-db "$awa_root"
+fi
 
 case "$mode" in
-  run) exec /build/bin/ada_practice ;;
-  preview) /build/bin/ada_practice | tee /build/preview.log ;;
+  run) exec /build/bin/ada_practice demo ;;
+  server)
+    /build/bin/ada_practice -c /workspace/config/ada-practice.properties migrate --execute >&2
+    exec /build/bin/ada_practice -c /workspace/config/ada-practice.properties start --port=8080
+    ;;
+  user)
+    shift
+    /build/bin/ada_practice -c /workspace/config/ada-practice.properties migrate --execute >&2
+    exec /build/bin/ada_practice -c /workspace/config/ada-practice.properties user "$@"
+    ;;
+  migrate)
+    exec /build/bin/ada_practice -c /workspace/config/ada-practice.properties migrate --execute
+    ;;
+  preview)
+    : > /build/preview.log
+    /build/bin/ada_practice -c /workspace/config/ada-practice.properties migrate --execute >&2
+    exec /build/bin/ada_practice -c /workspace/config/ada-practice.properties start --port=8080
+    ;;
   export) cat /build/bin/ada_practice ;;
 esac

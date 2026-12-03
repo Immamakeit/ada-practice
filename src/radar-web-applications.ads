@@ -1,0 +1,38 @@
+with ASF.Servlets.Ajax;
+with ASF.Servlets.Faces;
+with AWA.Applications;
+with AWA.Services.Filters;
+with AWA.Users.Modules;
+with AWA.Users.Servlets;
+with Servlet.Core.Files;
+with Servlet.Filters.Cache_Control;
+with Servlet.Filters.Dump;
+with Servlet.Security.Servlets;
+
+package Radar.Web.Applications is
+   type Application is new AWA.Applications.Application with private;
+   type Application_Access is access all Application'Class;
+
+   overriding
+   procedure Initialize_Servlets (App : in out Application);
+
+   overriding
+   procedure Initialize_Filters (App : in out Application);
+
+   overriding
+   procedure Initialize_Modules (App : in out Application);
+
+private
+   type Application is new AWA.Applications.Application with record
+      Self           : Application_Access;
+      Faces          : aliased ASF.Servlets.Faces.Faces_Servlet;
+      Ajax           : aliased ASF.Servlets.Ajax.Ajax_Servlet;
+      Files          : aliased Servlet.Core.Files.File_Servlet;
+      Auth           : aliased Servlet.Security.Servlets.Request_Auth_Servlet;
+      Verify_Auth    : aliased AWA.Users.Servlets.Verify_Auth_Servlet;
+      Dump           : aliased Servlet.Filters.Dump.Dump_Filter;
+      Service_Filter : aliased AWA.Services.Filters.Service_Filter;
+      No_Cache       : aliased Servlet.Filters.Cache_Control.Cache_Control_Filter;
+      User_Module    : aliased AWA.Users.Modules.User_Module;
+   end record;
+end Radar.Web.Applications;

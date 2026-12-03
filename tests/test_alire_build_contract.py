@@ -11,6 +11,8 @@ class AlireBuildContractTests(unittest.TestCase):
 
         self.assertIn('awa = "^2.5.0"', manifest)
         self.assertIn('ado_postgresql = "^2.5.0"', manifest)
+        self.assertIn('servletada_aws = "^1.8.2"', manifest)
+        self.assertIn('wikiada = "1.4.1"', manifest)
 
     def test_development_image_contains_compatible_alire_toolchain(self):
         dockerfile = (PROJECT_ROOT / "scripts/local/Dockerfile").read_text(
@@ -33,6 +35,7 @@ class AlireBuildContractTests(unittest.TestCase):
         self.assertIn("alr build", script)
         self.assertIn("--relocate-build-tree=/build", script)
         self.assertIn("MAKEFLAGS", script)
+        self.assertIn("-XUTIL_TIME_64=no", script)
         self.assertNotIn("gprbuild -p", script)
 
     def test_compose_keeps_generated_alire_files_in_the_build_volume(self):
