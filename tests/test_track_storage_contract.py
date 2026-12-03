@@ -54,6 +54,18 @@ class TrackStorageContractTests(unittest.TestCase):
         self.assertIn("Observed_At", body)
         self.assertIn("Collected_At", body)
 
+    def test_replay_controller_supports_deterministic_playback_controls(self):
+        replay_spec = PROJECT_ROOT / "src/radar-replay.ads"
+        replay_body = PROJECT_ROOT / "src/radar-replay.adb"
+
+        self.assertTrue(replay_spec.exists())
+        self.assertTrue(replay_body.exists())
+        spec = replay_spec.read_text(encoding="utf-8")
+        body = replay_body.read_text(encoding="utf-8")
+        for operation in ("Play", "Pause", "Seek", "Set_Speed", "Tick"):
+            self.assertIn(f"procedure {operation}", spec)
+            self.assertIn(f"end {operation};", body)
+
 
 if __name__ == "__main__":
     unittest.main()

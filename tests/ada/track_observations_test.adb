@@ -10,11 +10,28 @@ with ADO.Statements;
 with Radar.Observations;
 with Radar.Observations.Store;
 with Radar.OpenSky;
+with Radar.Replay;
 
 procedure Track_Observations_Test is
    use Ada.Strings.Unbounded;
    use type Ada.Calendar.Time;
    use type Ada.Containers.Count_Type;
+
+   function Fresh_Test_Icao24 return String is
+      Epoch : constant Ada.Calendar.Time := Ada.Calendar.Time_Of (1970, 1, 1);
+      Value : Long_Long_Integer :=
+        Long_Long_Integer (Ada.Calendar.Clock - Epoch) mod 16#1000000#;
+      Result : String (1 .. 6);
+      Hex_Chars : constant String := "0123456789abcdef";
+   begin
+      for Index in reverse Result'Range loop
+         Result (Index) := Hex_Chars (Integer (Value mod 16) + 1);
+         Value := Value / 16;
+      end loop;
+      return Result;
+   end Fresh_Test_Icao24;
+
+   Test_Icao : constant String := Fresh_Test_Icao24;
 
    Item : Radar.Observations.Observation :=
      (Icao24          => To_Unbounded_String ("a1b2c3"),
@@ -67,6 +84,33 @@ begin
       and then not Parsed.Last_Element.Longitude.Has_Value,
       "위치 누락 상태를 보존하지 못함");
 
+   declare
+      Start_Time : constant Ada.Calendar.Time := Ada.Calendar.Time_Of (2026, 1, 1);
+      End_Time   : constant Ada.Calendar.Time := Start_Time + 100.0;
+      Player     : Radar.Replay.Controller :=
+        Radar.Replay.Create (Start_Time, End_Time);
+   begin
+      Radar.Replay.Play (Player, Start_Time);
+      Radar.Replay.Set_Speed (Player, 2.0, Start_Time);
+      Radar.Replay.Tick (Player, Start_Time + 5.0);
+      Require
+        (Radar.Replay.Position (Player) = Start_Time + 10.0,
+         "재생 속도 배율이 적용되지 않음");
+      Radar.Replay.Pause (Player, Start_Time + 7.0);
+      Require
+        (Radar.Replay.Position (Player) = Start_Time + 14.0
+         and then not Radar.Replay.Is_Playing (Player),
+         "일시 정지 전에 경과 시간이 반영되지 않음");
+      Radar.Replay.Seek (Player, Start_Time - 5.0, Start_Time + 7.0);
+      Require (Radar.Replay.Position (Player) = Start_Time, "시작 경계 이동 실패");
+      Radar.Replay.Play (Player, Start_Time + 7.0);
+      Radar.Replay.Tick (Player, Start_Time + 200.0);
+      Require
+        (Radar.Replay.Position (Player) = End_Time
+         and then not Radar.Replay.Is_Playing (Player),
+         "끝 시각 도달 후 재생이 멈추지 않음");
+   end;
+
    ADO.Postgresql.Initialize;
    Factory.Create ("postgresql://db:5432/ada_practice?user=ada_practice");
    DB := Factory.Get_Master_Session;
@@ -87,12 +131,12 @@ begin
    Require (not Radar.Observations.Is_Valid_Observation (Item), "잘못된 ICAO24 허용");
    Item.Icao24 := To_Unbounded_String ("a1b2c3");
 
-   Item.Icao24 := To_Unbounded_String ("ffffff");
+   Item.Icao24 := To_Unbounded_String (Test_Icao);
    Radar.Observations.Store.Save (DB, Item);
    Radar.Observations.Store.Save (DB, Item);
 
    Tracks := Radar.Observations.Store.Search
-     (DB, "ffffff", Ada.Calendar.Clock - 60.0, Ada.Calendar.Clock);
+     (DB, Test_Icao, Ada.Calendar.Clock - 60.0, Ada.Calendar.Clock);
    Require (Tracks.Length = 1, "항공기·시간 범위 조회 결과가 다름");
    Require
      (Tracks.First_Element.Longitude.Has_Value
@@ -106,7 +150,7 @@ begin
            & " FROM radar_track_observation"
            & " WHERE icao24 = ? AND last_contact_at = ?");
    begin
-      Query.Add_Param ("ffffff");
+      Query.Add_Param (Test_Icao);
       Query.Add_Param (Item.Last_Contact_At);
       Query.Execute;
       Require (Query.Has_Elements, "저장한 관측값을 찾지 못함");
@@ -134,7 +178,7 @@ begin
            & " WHERE icao24 = ? AND last_contact_at = ?");
       Changed : Integer;
    begin
-      Delete.Add_Param ("ffffff");
+      Delete.Add_Param (Test_Icao);
       Delete.Add_Param (Item.Last_Contact_At);
       Delete.Execute (Changed);
    end;
