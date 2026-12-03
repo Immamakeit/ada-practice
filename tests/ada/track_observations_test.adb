@@ -9,6 +9,7 @@ with ADO.Sessions.Factory;
 with ADO.Statements;
 with Radar.Observations;
 with Radar.Observations.Store;
+with Radar.OpenSky;
 
 procedure Track_Observations_Test is
    use Ada.Strings.Unbounded;
@@ -38,6 +39,7 @@ procedure Track_Observations_Test is
    Factory : ADO.Sessions.Factory.Session_Factory;
    DB      : ADO.Sessions.Master_Session;
    Tracks  : Radar.Observations.Store.Observation_Vectors.Vector;
+   Parsed  : Radar.OpenSky.Observation_Vectors.Vector;
 
    procedure Require (Condition : Boolean; Message : String) is
    begin
@@ -47,6 +49,24 @@ procedure Track_Observations_Test is
       end if;
    end Require;
 begin
+   Parsed := Radar.OpenSky.Parse_State_Vectors
+     ("{""states"":["
+      & "[""a1b2c3"",""UAL123"",""United States"",1700000000,"
+      & "1700000001,-122.4,37.6,10000.0,false,240.0,180.0,0.0,null,"
+      & "9900.0,""1200"",false,0,2],"
+      & "[""d4e5f6"",null,""United States"",null,1700000002,"
+      & "null,null,null,false,null,null,null,null,null,null,false,0,0]]}",
+      Ada.Calendar.Clock);
+   Require (Parsed.Length = 2, "OpenSky 상태 벡터 수가 다름");
+   Require
+     (Parsed.First_Element.Icao24 = To_Unbounded_String ("a1b2c3")
+      and then Parsed.First_Element.Latitude.Has_Value,
+      "OpenSky 위치 벡터 변환 실패");
+   Require
+     (not Parsed.Last_Element.Latitude.Has_Value
+      and then not Parsed.Last_Element.Longitude.Has_Value,
+      "위치 누락 상태를 보존하지 못함");
+
    ADO.Postgresql.Initialize;
    Factory.Create ("postgresql://db:5432/ada_practice?user=ada_practice");
    DB := Factory.Get_Master_Session;

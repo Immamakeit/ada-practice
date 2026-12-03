@@ -42,6 +42,18 @@ class TrackStorageContractTests(unittest.TestCase):
         self.assertIn("ORDER BY observed_at, collected_at", store_body)
         self.assertIn("icao24 = ?", store_body)
 
+    def test_opensky_state_vector_parser_handles_null_positions_and_timestamps(self):
+        parser_spec = PROJECT_ROOT / "src/radar-opensky.ads"
+        parser_body = PROJECT_ROOT / "src/radar-opensky.adb"
+
+        self.assertTrue(parser_spec.exists())
+        self.assertTrue(parser_body.exists())
+        body = parser_body.read_text(encoding="utf-8")
+        self.assertIn("states", body)
+        self.assertIn("Is_Valid_Observation", body)
+        self.assertIn("Observed_At", body)
+        self.assertIn("Collected_At", body)
+
 
 if __name__ == "__main__":
     unittest.main()
