@@ -43,7 +43,7 @@ GNAT 기본 파일명 규칙에 따라 자식 패키지 `Radar.Tracks`는 `radar
 1. Docker Desktop을 열고 WSL 터미널에서 프로젝트 폴더로 이동합니다.
 
    ```bash
-   cd /home/ghkang/dev/company/ada-practice
+   cd ~/dev/company/ada-practice
    ./dev.sh
    ```
 
@@ -74,7 +74,7 @@ Docker Desktop의 **Containers**에서 `ada-practice`를 찾습니다. **Volumes
 Alire가 설치된 WSL 터미널에서 아래 명령을 순서대로 실행합니다.[^alire]
 
 ```bash
-cd /home/ghkang/dev/company/ada-practice
+cd ~/dev/company/ada-practice
 alr build
 alr run
 ```

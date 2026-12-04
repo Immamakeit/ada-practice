@@ -9,3 +9,6 @@
 /bin/
 /.local/
 __pycache__/
+/.env
+/.env.*
+!/.env.example
